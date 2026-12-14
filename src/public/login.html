@@ -3,180 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
   <title>Sign In — Kestra RBAC Gateway</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b1020;
-      --surface: #131b31;
-      --border: #253052;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-hover: #4f46e5;
-      --danger-bg: rgba(239, 68, 68, 0.14);
-      --danger-border: rgba(239, 68, 68, 0.5);
-      --danger-text: #fecaca;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-block-size: 100svh;
-      display: grid;
-      place-items: center;
-      padding: 1.25rem;
-      background: radial-gradient(circle at top, #1b254b 0%, var(--bg) 62%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.5;
-    }
-    .card {
-      inline-size: min(420px, 100%);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 2rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #a5b4fc;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      border-radius: 999px;
-      padding: 0.2rem 0.65rem;
-      margin-block-end: 0.75rem;
-    }
-    h1 {
-      margin: 0 0 0.35rem;
-      font-size: 1.5rem;
-      line-height: 1.25;
-    }
-    .subtitle {
-      margin: 0 0 1.5rem;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-    form {
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-    label {
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-    .password-row {
-      display: flex;
-      gap: 0.5rem;
-    }
-    input {
-      inline-size: 100%;
-      padding: 0.68rem 0.85rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0d1426;
-      color: var(--text);
-      font: inherit;
-      font-size: 0.95rem;
-    }
-    input:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-      border-color: var(--accent);
-    }
-    .toggle-btn {
-      flex-shrink: 0;
-      padding: 0 0.85rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #1a2442;
-      color: var(--text);
-      font: 600 0.82rem/1 inherit;
-      cursor: pointer;
-    }
-    .toggle-btn:hover { background: #24325a; }
-    .submit-btn {
-      margin-block-start: 0.25rem;
-      padding: 0.75rem 1rem;
-      border: 0;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      font: 600 0.95rem/1.2 inherit;
-      cursor: pointer;
-    }
-    .submit-btn:hover { background: var(--accent-hover); }
-    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
-    .error-box {
-      padding: 0.75rem 0.9rem;
-      border-radius: 8px;
-      background: var(--danger-bg);
-      border: 1px solid var(--danger-border);
-      color: var(--danger-text);
-      font-size: 0.88rem;
-    }
-    .error-box[hidden] { display: none; }
-  </style>
+  <link rel="stylesheet" href="/auth/assets/ui.css">
 </head>
-<body>
-  <main class="card">
-    <span class="badge">Kestra RBAC Gateway</span>
-    <h1>Sign in to Kestra</h1>
-    <p class="subtitle">Authenticate with your gateway account to access authorized namespaces.</p>
+<body class="min-h-svh flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+  <div class="fixed top-4 right-4">
+    <button type="button" id="theme-toggle" class="ui-btn ui-btn-outline ui-btn-icon" aria-label="Toggle color theme" title="Toggle light/dark mode">
+      <span class="theme-icon-sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </span>
+      <span class="theme-icon-moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </span>
+    </button>
+  </div>
 
-    <div id="error-box" class="error-box" role="alert" hidden></div>
-
-    <form id="login-form" method="post" action="/auth/login">
-      <div class="field">
-        <label for="email">Email address</label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          autocomplete="username"
-          spellcheck="false"
-          enterkeyhint="next"
-          required
-          autofocus
-        >
-      </div>
-
-      <div class="field">
-        <label for="password">Password</label>
-        <div class="password-row">
-          <input
-            type="password"
-            id="password"
-            name="password"
-            autocomplete="current-password"
-            enterkeyhint="done"
-            required
-          >
-          <button
-            type="button"
-            id="toggle-password"
-            class="toggle-btn"
-            aria-pressed="false"
-            aria-label="Show password"
-          >Show</button>
+  <main class="flex-1 grid place-items-center p-4">
+    <div class="ui-card w-full max-w-sm p-6 space-y-6">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted-foreground)] mb-1">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/></svg>
+          <span>Kestra RBAC Gateway</span>
         </div>
+        <h1 class="text-xl font-semibold tracking-tight">Sign in</h1>
+        <p class="text-sm text-[var(--muted-foreground)]">Enter your gateway credentials to access Kestra.</p>
       </div>
 
-      <button type="submit" id="submit-btn" class="submit-btn">Sign In</button>
-    </form>
+      <div id="error-box" role="alert" hidden class="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2.5 text-sm text-[var(--destructive)]"></div>
+
+      <form id="login-form" method="post" action="/auth/login" class="space-y-4">
+        <div>
+          <label for="email" class="ui-label">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="ui-input"
+            placeholder="you@company.com"
+            autocomplete="username"
+            spellcheck="false"
+            enterkeyhint="next"
+            required
+            autofocus
+          >
+        </div>
+
+        <div>
+          <label for="password" class="ui-label">Password</label>
+          <div class="flex gap-2">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="ui-input"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              required
+            >
+            <button
+              type="button"
+              id="toggle-password"
+              class="ui-btn ui-btn-outline shrink-0"
+              aria-pressed="false"
+              aria-label="Show password"
+            >Show</button>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn" class="ui-btn ui-btn-primary w-full">Sign In</button>
+      </form>
+    </div>
   </main>
 
+  <script src="/auth/assets/ui-kit.js"></script>
   <script>
+    UI.theme.initThemeToggle(document.getElementById('theme-toggle'));
+
     const form = document.getElementById('login-form');
     const errorBox = document.getElementById('error-box');
     const submitBtn = document.getElementById('submit-btn');
@@ -210,7 +119,7 @@
 
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          errorBox.textContent = data.error || 'Sign in failed.';
+          errorBox.textContent = data.error || 'Invalid credentials.';
           errorBox.hidden = false;
           return;
         }

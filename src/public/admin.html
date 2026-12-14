@@ -3,315 +3,82 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RBAC Admin Console — Kestra Gateway</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b1020;
-      --surface: #131b31;
-      --surface-2: #192340;
-      --border: #253052;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #6366f1;
-      --accent-hover: #4f46e5;
-      --danger: #dc2626;
-      --ok: #16a34a;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.45;
-    }
-    header {
-      position: sticky;
-      inset-block-start: 0;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.9rem 1.5rem;
-      background: rgba(19, 27, 49, 0.94);
-      border-block-end: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .brand h1 { margin: 0; font-size: 1.15rem; }
-    .header-actions { display: flex; gap: 0.6rem; align-items: center; }
-    nav.tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      padding: 0.85rem 1.5rem 0;
-      border-block-end: 1px solid var(--border);
-      background: var(--surface);
-    }
-    .tab-btn {
-      padding: 0.6rem 1rem;
-      border: 0;
-      border-block-end: 2px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font: 600 0.9rem/1.2 inherit;
-      cursor: pointer;
-    }
-    .tab-btn[aria-selected="true"] {
-      color: var(--text);
-      border-block-end-color: var(--accent);
-    }
-    main {
-      max-inline-size: 1280px;
-      margin: 0 auto;
-      padding: 1.5rem;
-    }
-    .panel[hidden] { display: none; }
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-      gap: 1.25rem;
-      align-items: start;
-    }
-    @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-    }
-    .card h2 { margin: 0 0 1rem; font-size: 1.05rem; }
-    form.stack { display: flex; flex-direction: column; gap: 0.85rem; }
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin-block-end: 0.25rem; color: var(--muted); }
-    input, select, textarea {
-      inline-size: 100%;
-      padding: 0.58rem 0.75rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0c1326;
-      color: var(--text);
-      font: inherit;
-      font-size: 0.9rem;
-    }
-    .checkbox-inline {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--text);
-      font-size: 0.88rem;
-    }
-    .checkbox-inline input { inline-size: auto; }
-    .perm-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 0.35rem 0.6rem;
-      max-block-size: 240px;
-      overflow: auto;
-      padding: 0.6rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #0c1326;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      padding: 0.55rem 0.95rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font: 600 0.85rem/1.2 inherit;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .btn:hover { background: #25335c; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-danger { background: rgba(220, 38, 38, 0.18); border-color: rgba(220, 38, 38, 0.5); color: #fecaca; }
-    .btn-danger:hover { background: rgba(220, 38, 38, 0.35); }
-    .btn-sm { padding: 0.32rem 0.6rem; font-size: 0.78rem; }
-
-    /* Responsive table pattern */
-    .table-wrapper {
-      overflow: auto;
-      max-inline-size: 100%;
-      max-block-size: min(560px, 72vh);
-      container-type: inline-size;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    table {
-      inline-size: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 0.86rem;
-    }
-    caption {
-      text-align: start;
-      padding: 0.75rem 1rem;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--surface-2);
-      border-block-end: 1px solid var(--border);
-    }
-    thead {
-      position: sticky;
-      inset-block-start: 0;
-      z-index: 2;
-      background: var(--surface-2);
-    }
-    th, td {
-      padding: 0.65rem 0.85rem;
-      text-align: start;
-      border-block-end: 1px solid var(--border);
-      vertical-align: top;
-    }
-    tbody th {
-      font-weight: 600;
-      background: var(--surface);
-    }
-    @container (width < 600px) {
-      table, thead, tbody, tr, th, td { display: block; }
-      thead { display: none; }
-      tr {
-        margin: 0.65rem;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        overflow: hidden;
-      }
-      tbody th { background: var(--surface-2); }
-      td::before {
-        content: attr(data-label) ": ";
-        font-weight: 600;
-        color: var(--muted);
-      }
-    }
-    .pill {
-      display: inline-block;
-      padding: 0.14rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: rgba(99, 102, 241, 0.2);
-      color: #c7d2fe;
-    }
-    .pill-allow { background: rgba(22, 163, 74, 0.2); color: #86efac; }
-    .pill-deny { background: rgba(220, 38, 38, 0.24); color: #fecaca; }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
-      background: rgba(15, 23, 42, 0.8);
-      padding: 0.12rem 0.35rem;
-      border-radius: 4px;
-    }
-
-    /* Native modal dialog */
-    dialog {
-      max-inline-size: min(500px, 92vw);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--text);
-      padding: 1.5rem;
-    }
-    dialog:modal { overscroll-behavior: contain; }
-    dialog::backdrop {
-      background: rgba(2, 6, 23, 0.7);
-      overflow: hidden;
-      overscroll-behavior: contain;
-    }
-    dialog h1 { margin: 0 0 0.75rem; font-size: 1.15rem; }
-    .dialog-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-block-start: 1.25rem; }
-
-    /* Notifications region & popover toasts */
-    .toast-region {
-      position: fixed;
-      inset-block-start: 1rem;
-      inset-inline-end: 1rem;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      max-inline-size: min(400px, calc(100vw - 2rem));
-      pointer-events: none;
-    }
-    .toast {
-      pointer-events: auto;
-      position: static;
-      inset: auto;
-      margin: 0;
-      padding: 0.75rem 1rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-      transition: opacity 0.18s ease;
-      transition-behavior: allow-discrete;
-    }
-    .toast--error { border-color: #ef4444; background: #450a0a; }
-    .sr-only {
-      position: absolute; width: 1px; height: 1px; overflow: hidden;
-      clip: rect(0, 0, 0, 0); white-space: nowrap;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .toast { transition: none; }
-    }
-  </style>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem('color-scheme');
+      if (s === 'light' || s === 'dark') document.querySelector('meta[name="color-scheme"]').content = s;
+    } catch {}
+  </script>
+  <title>RBAC Admin — Kestra Gateway</title>
+  <link rel="stylesheet" href="/auth/assets/ui.css">
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <h1>Kestra RBAC Gateway — Admin</h1>
-      <span id="whoami" class="pill">Loading...</span>
-    </div>
-    <div class="header-actions">
-      <a href="/" class="btn btn-primary">Open Kestra UI</a>
-      <button type="button" id="logout-btn" class="btn">Sign Out</button>
+<body class="min-h-svh bg-[var(--background)] text-[var(--foreground)]">
+  <header class="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2 font-semibold text-sm tracking-tight">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/></svg>
+          <span>Kestra RBAC</span>
+        </div>
+        <span id="whoami" class="ui-badge ui-badge-secondary hidden sm:inline-flex truncate max-w-[260px]">Loading...</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="theme-toggle" class="ui-btn ui-btn-outline ui-btn-icon" aria-label="Toggle color theme" title="Toggle light/dark mode">
+          <span class="theme-icon-sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </span>
+          <span class="theme-icon-moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </span>
+        </button>
+        <a href="/" class="ui-btn ui-btn-outline">Kestra UI</a>
+        <button type="button" id="logout-btn" class="ui-btn ui-btn-ghost">Sign Out</button>
+      </div>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="RBAC management sections">
-    <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="users">Users</button>
-    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="groups">Groups</button>
-    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="roles">Roles</button>
-    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="bindings">Namespace Bindings</button>
-    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tokens">API Tokens</button>
-    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit Logs</button>
-  </nav>
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
+    <div class="space-y-4">
+      <div>
+        <h1 class="text-xl font-semibold tracking-tight">Access Control</h1>
+        <p class="text-sm text-[var(--muted-foreground)]">Manage users, groups, roles, namespace bindings, API tokens, and audit logs.</p>
+      </div>
 
-  <main>
+      <nav class="ui-tabs" role="tablist" aria-label="RBAC management sections">
+        <button type="button" class="ui-tab" role="tab" aria-selected="true" data-tab="users">Users</button>
+        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="groups">Groups</button>
+        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="roles">Roles</button>
+        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="bindings">Bindings</button>
+        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="tokens">API Tokens</button>
+        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="audit">Audit Logs</button>
+      </nav>
+    </div>
+
     <!-- USERS -->
     <section class="panel" id="tab-users" role="tabpanel">
-      <div class="grid">
-        <div class="card">
-          <h2>Create User</h2>
-          <form id="user-form" class="stack">
-            <div><label for="u-email">Email</label><input id="u-email" type="email" spellcheck="false" required></div>
-            <div><label for="u-name">Display Name</label><input id="u-name" type="text" required></div>
-            <div><label for="u-pass">Password (min 8 chars)</label><input id="u-pass" type="password" autocomplete="new-password" minlength="8" required></div>
-            <label class="checkbox-inline"><input id="u-super" type="checkbox"> Superadmin (full Kestra & gateway access)</label>
-            <button type="submit" class="btn btn-primary">Create User</button>
+      <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
+        <div class="ui-card p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold">Create User</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">New accounts have zero access until bound to a namespace.</p>
+          </div>
+          <form id="user-form" class="space-y-3.5">
+            <div><label for="u-email" class="ui-label">Email</label><input id="u-email" type="email" class="ui-input" placeholder="alice@company.com" spellcheck="false" required></div>
+            <div><label for="u-name" class="ui-label">Display Name</label><input id="u-name" type="text" class="ui-input" placeholder="Alice" required></div>
+            <div><label for="u-pass" class="ui-label">Password</label><input id="u-pass" type="password" class="ui-input" autocomplete="new-password" minlength="8" placeholder="Min 8 characters" required></div>
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+              <input id="u-super" type="checkbox" class="rounded border-[var(--border)]">
+              <span>Superadmin <span class="text-xs text-[var(--muted-foreground)]">(full access)</span></span>
+            </label>
+            <button type="submit" class="ui-btn ui-btn-primary w-full">Create User</button>
           </form>
         </div>
-        <div class="card">
-          <div tabindex="0" role="region" aria-labelledby="users-cap" class="table-wrapper">
-            <table>
+
+        <div class="ui-card p-5">
+          <div tabindex="0" role="region" aria-labelledby="users-cap" class="ui-table-wrap">
+            <table class="ui-table">
               <caption id="users-cap">Gateway Users</caption>
               <thead><tr><th>Email</th><th>Name</th><th>Status</th><th>Superadmin</th><th>Actions</th></tr></thead>
               <tbody id="users-tbody"></tbody>
@@ -323,25 +90,29 @@
 
     <!-- GROUPS -->
     <section class="panel" id="tab-groups" role="tabpanel" hidden>
-      <div class="grid">
-        <div class="card">
-          <h2>Create Group</h2>
-          <form id="group-form" class="stack">
-            <div><label for="g-name">Group Name</label><input id="g-name" type="text" placeholder="data-engineering" required></div>
-            <div><label for="g-desc">Description</label><input id="g-desc" type="text"></div>
-            <button type="submit" class="btn btn-primary">Create Group</button>
-          </form>
-          <hr style="border-color: var(--border); margin: 1.25rem 0;">
-          <h2>Add User to Group</h2>
-          <form id="group-member-form" class="stack">
-            <div><label for="gm-group">Group</label><select id="gm-group" required></select></div>
-            <div><label for="gm-user">User</label><select id="gm-user" required></select></div>
-            <button type="submit" class="btn btn-primary">Add Member</button>
-          </form>
+      <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
+        <div class="space-y-4">
+          <div class="ui-card p-5 space-y-4">
+            <h2 class="text-sm font-semibold">Create Group</h2>
+            <form id="group-form" class="space-y-3.5">
+              <div><label for="g-name" class="ui-label">Group Name</label><input id="g-name" type="text" class="ui-input" placeholder="data-engineering" required></div>
+              <div><label for="g-desc" class="ui-label">Description</label><input id="g-desc" type="text" class="ui-input" placeholder="Optional description"></div>
+              <button type="submit" class="ui-btn ui-btn-primary w-full">Create Group</button>
+            </form>
+          </div>
+          <div class="ui-card p-5 space-y-4">
+            <h2 class="text-sm font-semibold">Add Member</h2>
+            <form id="group-member-form" class="space-y-3.5">
+              <div><label for="gm-group" class="ui-label">Group</label><select id="gm-group" class="ui-select" required></select></div>
+              <div><label for="gm-user" class="ui-label">User</label><select id="gm-user" class="ui-select" required></select></div>
+              <button type="submit" class="ui-btn ui-btn-outline w-full">Add Member</button>
+            </form>
+          </div>
         </div>
-        <div class="card">
-          <div tabindex="0" role="region" aria-labelledby="groups-cap" class="table-wrapper">
-            <table>
+
+        <div class="ui-card p-5">
+          <div tabindex="0" role="region" aria-labelledby="groups-cap" class="ui-table-wrap">
+            <table class="ui-table">
               <caption id="groups-cap">Groups &amp; Members</caption>
               <thead><tr><th>Group</th><th>Description</th><th>Members</th><th>Actions</th></tr></thead>
               <tbody id="groups-tbody"></tbody>
@@ -353,22 +124,26 @@
 
     <!-- ROLES -->
     <section class="panel" id="tab-roles" role="tabpanel" hidden>
-      <div class="grid">
-        <div class="card">
-          <h2>Create Custom Role</h2>
-          <form id="role-form" class="stack">
-            <div><label for="r-name">Role Name</label><input id="r-name" type="text" placeholder="kv-auditor" required></div>
-            <div><label for="r-desc">Description</label><input id="r-desc" type="text"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
+        <div class="ui-card p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold">Create Custom Role</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Combine granular Kestra resource permissions.</p>
+          </div>
+          <form id="role-form" class="space-y-3.5">
+            <div><label for="r-name" class="ui-label">Role Name</label><input id="r-name" type="text" class="ui-input" placeholder="kv-auditor" required></div>
+            <div><label for="r-desc" class="ui-label">Description</label><input id="r-desc" type="text" class="ui-input" placeholder="Optional description"></div>
             <div>
-              <label>Permissions</label>
-              <div id="perm-picker" class="perm-grid"></div>
+              <span class="ui-label">Permissions</span>
+              <div id="perm-picker" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-60 overflow-auto p-3 rounded-lg border border-[var(--border)] bg-[var(--muted)]/40 text-xs"></div>
             </div>
-            <button type="submit" class="btn btn-primary">Create Role</button>
+            <button type="submit" class="ui-btn ui-btn-primary w-full">Create Role</button>
           </form>
         </div>
-        <div class="card">
-          <div tabindex="0" role="region" aria-labelledby="roles-cap" class="table-wrapper">
-            <table>
+
+        <div class="ui-card p-5">
+          <div tabindex="0" role="region" aria-labelledby="roles-cap" class="ui-table-wrap">
+            <table class="ui-table">
               <caption id="roles-cap">System &amp; Custom Roles</caption>
               <thead><tr><th>Role</th><th>Type</th><th>Permissions</th><th>Actions</th></tr></thead>
               <tbody id="roles-tbody"></tbody>
@@ -380,31 +155,32 @@
 
     <!-- BINDINGS -->
     <section class="panel" id="tab-bindings" role="tabpanel" hidden>
-      <div class="grid">
-        <div class="card">
-          <h2>Assign Namespace Binding</h2>
-          <form id="binding-form" class="stack">
+      <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
+        <div class="ui-card p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold">Assign Namespace Binding</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Use exact (`team-a`), prefix (`team-a.*`), or global (`*`).</p>
+          </div>
+          <form id="binding-form" class="space-y-3.5">
             <div>
-              <label for="b-subject-type">Subject Type</label>
-              <select id="b-subject-type">
+              <label for="b-subject-type" class="ui-label">Subject Type</label>
+              <select id="b-subject-type" class="ui-select">
                 <option value="user">User</option>
                 <option value="group">Group</option>
               </select>
             </div>
-            <div><label for="b-subject-id">Subject</label><select id="b-subject-id" required></select></div>
-            <div><label for="b-role-id">Role</label><select id="b-role-id" required></select></div>
-            <div>
-              <label for="b-ns">Namespace Pattern</label>
-              <input id="b-ns" type="text" placeholder="marketing.* or data.etl or *" required>
-            </div>
-            <button type="submit" class="btn btn-primary">Assign Role Binding</button>
+            <div><label for="b-subject-id" class="ui-label">Subject</label><select id="b-subject-id" class="ui-select" required></select></div>
+            <div><label for="b-role-id" class="ui-label">Role</label><select id="b-role-id" class="ui-select" required></select></div>
+            <div><label for="b-ns" class="ui-label">Namespace Pattern</label><input id="b-ns" type="text" class="ui-input" placeholder="team-a.* or *" required></div>
+            <button type="submit" class="ui-btn ui-btn-primary w-full">Assign Binding</button>
           </form>
         </div>
-        <div class="card">
-          <div tabindex="0" role="region" aria-labelledby="bindings-cap" class="table-wrapper">
-            <table>
+
+        <div class="ui-card p-5">
+          <div tabindex="0" role="region" aria-labelledby="bindings-cap" class="ui-table-wrap">
+            <table class="ui-table">
               <caption id="bindings-cap">Active Role Bindings</caption>
-              <thead><tr><th>Subject</th><th>Role</th><th>Namespace Pattern</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Subject</th><th>Role</th><th>Namespace</th><th>Actions</th></tr></thead>
               <tbody id="bindings-tbody"></tbody>
             </table>
           </div>
@@ -414,19 +190,23 @@
 
     <!-- TOKENS -->
     <section class="panel" id="tab-tokens" role="tabpanel" hidden>
-      <div class="grid">
-        <div class="card">
-          <h2>Create Scoped API Token</h2>
-          <form id="token-form" class="stack">
-            <div><label for="t-user">Impersonated User (inherits their RBAC bindings)</label><select id="t-user" required></select></div>
-            <div><label for="t-name">Token Name</label><input id="t-name" type="text" placeholder="github-actions-ci" required></div>
-            <button type="submit" class="btn btn-primary">Generate API Token</button>
+      <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
+        <div class="ui-card p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold">Generate API Token</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Token inherits the selected user's RBAC bindings.</p>
+          </div>
+          <form id="token-form" class="space-y-3.5">
+            <div><label for="t-user" class="ui-label">User</label><select id="t-user" class="ui-select" required></select></div>
+            <div><label for="t-name" class="ui-label">Token Name</label><input id="t-name" type="text" class="ui-input" placeholder="github-actions-ci" required></div>
+            <button type="submit" class="ui-btn ui-btn-primary w-full">Generate Token</button>
           </form>
         </div>
-        <div class="card">
-          <div tabindex="0" role="region" aria-labelledby="tokens-cap" class="table-wrapper">
-            <table>
-              <caption id="tokens-cap">API Tokens</caption>
+
+        <div class="ui-card p-5">
+          <div tabindex="0" role="region" aria-labelledby="tokens-cap" class="ui-table-wrap">
+            <table class="ui-table">
+              <caption id="tokens-cap">Scoped API Tokens</caption>
               <thead><tr><th>Name</th><th>User</th><th>Prefix</th><th>Last Used</th><th>Actions</th></tr></thead>
               <tbody id="tokens-tbody"></tbody>
             </table>
@@ -437,20 +217,21 @@
 
     <!-- AUDIT LOGS -->
     <section class="panel" id="tab-audit" role="tabpanel" hidden>
-      <div class="card">
-        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-block-end:1rem;">
-          <select id="audit-decision" style="max-inline-size:160px;">
+      <div class="ui-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="audit-decision" class="ui-select max-w-[160px]" aria-label="Filter by decision">
             <option value="">All decisions</option>
             <option value="DENY">DENY only</option>
             <option value="ALLOW">ALLOW only</option>
           </select>
-          <input id="audit-ns" type="search" placeholder="Filter by namespace..." style="max-inline-size:240px;">
-          <button type="button" id="audit-refresh" class="btn btn-primary">Refresh</button>
+          <input id="audit-ns" type="search" class="ui-input max-w-[240px]" placeholder="Filter by namespace...">
+          <button type="button" id="audit-refresh" class="ui-btn ui-btn-outline">Refresh</button>
         </div>
-        <div tabindex="0" role="region" aria-labelledby="audit-cap" class="table-wrapper">
-          <table>
+
+        <div tabindex="0" role="region" aria-labelledby="audit-cap" class="ui-table-wrap">
+          <table class="ui-table">
             <caption id="audit-cap">Recent Gateway Audit Logs</caption>
-            <thead><tr><th>Time</th><th>User</th><th>Request</th><th>Resource / NS</th><th>Decision</th><th>Reason</th></tr></thead>
+            <thead><tr><th>Time</th><th>User</th><th>Request</th><th>Scope</th><th>Decision</th><th>Reason</th></tr></thead>
             <tbody id="audit-tbody"></tbody>
           </table>
         </div>
@@ -458,66 +239,33 @@
     </section>
   </main>
 
-  <!-- Native Modal Dialog for API Token Reveal -->
-  <dialog id="token-dialog" aria-labelledby="token-dialog-title">
-    <h1 id="token-dialog-title">Copy Your New API Token</h1>
-    <p style="color:var(--muted); margin:0 0 0.75rem;">This raw token is shown once. Use it via <code>Authorization: Bearer &lt;token&gt;</code>.</p>
-    <input id="token-reveal" type="text" readonly>
-    <form method="dialog" class="dialog-actions">
-      <button type="button" id="copy-token-btn" class="btn btn-primary">Copy Token</button>
-      <button value="close" class="btn" autofocus>Close</button>
+  <!-- Reusable shadcn Native Modal Dialog for API Token Reveal -->
+  <dialog id="token-dialog" class="ui-dialog" closedby="any" aria-labelledby="token-dialog-title">
+    <div class="p-6 space-y-3">
+      <h1 id="token-dialog-title" class="text-base font-semibold tracking-tight">Copy Your New API Token</h1>
+      <p class="text-sm text-[var(--muted-foreground)]">Shown once. Pass it via <code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">Authorization: Bearer &lt;token&gt;</code>.</p>
+      <input id="token-reveal" type="text" class="ui-input font-mono text-xs" readonly>
+    </div>
+    <form method="dialog" class="flex justify-end gap-2 px-6 py-4 border-t border-[var(--border)] bg-[var(--muted)]/40">
+      <button type="button" id="copy-token-btn" class="ui-btn ui-btn-primary">Copy Token</button>
+      <button value="close" class="ui-btn ui-btn-outline" autofocus>Close</button>
     </form>
   </dialog>
 
-  <div class="toast-region" id="toast-region" role="region" aria-label="Notifications"></div>
-  <div class="sr-only" id="live-region" aria-live="assertive"></div>
-
+  <script src="/auth/assets/ui-kit.js"></script>
   <script>
+    const { esc } = UI;
     const state = { users: [], groups: [], roles: [], bindings: [], tokens: [], permissions: [] };
 
-    const toastRegion = document.getElementById('toast-region');
-    const liveRegion = document.getElementById('live-region');
+    UI.theme.initThemeToggle(document.getElementById('theme-toggle'));
 
-    function notify(msg, isError = false) {
-      const toast = document.createElement('div');
-      const id = 'toast-' + Math.random().toString(36).slice(2, 9);
-      toast.id = id;
-      toast.className = 'toast' + (isError ? ' toast--error' : '');
-      const hasPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
-      if (hasPopover) toast.setAttribute('popover', 'manual');
-
-      const span = document.createElement('span');
-      span.textContent = msg;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-sm';
-      btn.textContent = 'Close';
-      if (hasPopover) {
-        btn.setAttribute('popovertarget', id);
-        btn.setAttribute('popovertargetaction', 'hide');
-      }
-      const close = () => {
-        if (hasPopover) { try { toast.hidePopover(); } catch {} }
-        toast.remove();
-      };
-      btn.addEventListener('click', close);
-      toast.append(span, btn);
-      toastRegion.appendChild(toast);
-      if (hasPopover) { try { toast.showPopover(); } catch {} }
-
-      if (typeof document.ariaNotify === 'function') {
-        document.ariaNotify(msg);
-      } else {
-        liveRegion.textContent = '';
-        requestAnimationFrame(() => { liveRegion.textContent = msg; });
-      }
-
-      setTimeout(function dismiss() {
-        if (toast.contains(document.activeElement)) return setTimeout(dismiss, 2500);
-        close();
-      }, 5000);
-    }
+    const tokenDialog = document.getElementById('token-dialog');
+    UI.dialog.wireLightDismiss(tokenDialog);
+    tokenDialog.addEventListener('close', () => { tokenDialog.returnValue = ''; });
+    document.getElementById('copy-token-btn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('token-reveal').value);
+      UI.toast.notify('API token copied to clipboard');
+    });
 
     async function api(url, opts = {}) {
       const res = await fetch(url, {
@@ -535,14 +283,9 @@
       return data;
     }
 
-    function esc(v) {
-      return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    document.querySelectorAll('.ui-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        document.querySelectorAll('.ui-tab').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
         document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'tab-' + btn.dataset.tab; });
         if (btn.dataset.tab === 'audit') loadAudit();
       });
@@ -551,13 +294,6 @@
     document.getElementById('logout-btn').addEventListener('click', async () => {
       await fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' });
       window.location.assign('/auth/login');
-    });
-
-    const tokenDialog = document.getElementById('token-dialog');
-    tokenDialog.addEventListener('close', () => { tokenDialog.returnValue = ''; });
-    document.getElementById('copy-token-btn').addEventListener('click', async () => {
-      await navigator.clipboard.writeText(document.getElementById('token-reveal').value);
-      notify('API token copied to clipboard');
     });
 
     async function refreshAll() {
@@ -571,7 +307,7 @@
         api('/gw-admin/api/tokens')
       ]);
 
-      document.getElementById('whoami').textContent = me.email + (me.isSuperadmin ? ' (superadmin)' : '');
+      document.getElementById('whoami').textContent = me.email + (me.isSuperadmin ? ' · superadmin' : '');
       state.permissions = meta.allPermissions;
       state.users = users.results;
       state.groups = groups.results;
@@ -592,7 +328,7 @@
       const el = document.getElementById('perm-picker');
       if (el.children.length > 0) return;
       el.innerHTML = state.permissions
-        .map((p) => `<label class="checkbox-inline"><input type="checkbox" name="perm" value="${esc(p)}"><span>${esc(p)}</span></label>`)
+        .map((p) => `<label class="flex items-center gap-1.5 cursor-pointer py-0.5"><input type="checkbox" name="perm" value="${esc(p)}"><span class="font-mono text-[11px]">${esc(p)}</span></label>`)
         .join('');
     }
 
@@ -616,11 +352,13 @@
         <tr>
           <th>${esc(u.email)}</th>
           <td data-label="Name">${esc(u.displayName)}</td>
-          <td data-label="Status"><span class="pill ${u.isActive ? 'pill-allow' : 'pill-deny'}">${u.isActive ? 'Active' : 'Disabled'}</span></td>
-          <td data-label="Superadmin">${u.isSuperadmin ? 'Yes' : 'No'}</td>
-          <td data-label="Actions">
-            <button type="button" class="btn btn-sm" onclick="toggleUser(${u.id}, ${!u.isActive})">${u.isActive ? 'Disable' : 'Enable'}</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">Delete</button>
+          <td data-label="Status"><span class="ui-badge ${u.isActive ? 'ui-badge-success' : 'ui-badge-destructive'}">${u.isActive ? 'Active' : 'Disabled'}</span></td>
+          <td data-label="Superadmin"><span class="ui-badge ui-badge-outline">${u.isSuperadmin ? 'Yes' : 'No'}</span></td>
+          <td data-label="Actions" class="whitespace-nowrap">
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="ui-btn ui-btn-outline ui-btn-sm" onclick="toggleUser(${u.id}, ${!u.isActive})">${u.isActive ? 'Disable' : 'Enable'}</button>
+              <button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteUser(${u.id}, '${esc(u.email)}')">Delete</button>
+            </div>
           </td>
         </tr>`).join('');
     }
@@ -630,12 +368,17 @@
       document.getElementById('groups-tbody').innerHTML = state.groups.map((g) => `
         <tr>
           <th>${esc(g.name)}</th>
-          <td data-label="Description">${esc(g.description)}</td>
-          <td data-label="Members">${g.memberIds.map((id) => `
-            <span class="pill" style="margin:2px;">${esc(userMap.get(id) || id)}
-              <button type="button" style="border:0;background:none;color:inherit;cursor:pointer;" onclick="removeMember(${g.id},${id})" aria-label="Remove member">&times;</button>
-            </span>`).join('') || '<span style="color:var(--muted)">None</span>'}</td>
-          <td data-label="Actions"><button type="button" class="btn btn-sm btn-danger" onclick="deleteGroup(${g.id})">Delete</button></td>
+          <td data-label="Description" class="text-[var(--muted-foreground)]">${esc(g.description || '—')}</td>
+          <td data-label="Members">
+            <div class="flex flex-wrap gap-1">
+              ${g.memberIds.map((id) => `
+                <span class="ui-badge ui-badge-secondary">
+                  ${esc(userMap.get(id) || id)}
+                  <button type="button" class="ml-0.5 hover:opacity-70 cursor-pointer" onclick="removeMember(${g.id},${id})" aria-label="Remove member">&times;</button>
+                </span>`).join('') || '<span class="text-xs text-[var(--muted-foreground)]">None</span>'}
+            </div>
+          </td>
+          <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteGroup(${g.id}, '${esc(g.name)}')">Delete</button></td>
         </tr>`).join('');
     }
 
@@ -643,19 +386,22 @@
       document.getElementById('roles-tbody').innerHTML = state.roles.map((r) => `
         <tr>
           <th>${esc(r.name)}</th>
-          <td data-label="Type"><span class="pill">${r.isSystem ? 'System' : 'Custom'}</span></td>
-          <td data-label="Permissions"><code>${r.permissions.length} perms</code> <span style="color:var(--muted);font-size:0.78rem;">${esc(r.permissions.slice(0, 5).join(', '))}${r.permissions.length > 5 ? '...' : ''}</span></td>
-          <td data-label="Actions">${r.isSystem ? '—' : `<button type="button" class="btn btn-sm btn-danger" onclick="deleteRole(${r.id})">Delete</button>`}</td>
+          <td data-label="Type"><span class="ui-badge ui-badge-secondary">${r.isSystem ? 'System' : 'Custom'}</span></td>
+          <td data-label="Permissions">
+            <span class="ui-badge ui-badge-outline font-mono">${r.permissions.length} perms</span>
+            <span class="ml-1.5 text-xs text-[var(--muted-foreground)]">${esc(r.permissions.slice(0, 4).join(', '))}${r.permissions.length > 4 ? '…' : ''}</span>
+          </td>
+          <td data-label="Actions">${r.isSystem ? '<span class="text-xs text-[var(--muted-foreground)]">—</span>' : `<button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteRole(${r.id}, '${esc(r.name)}')">Delete</button>`}</td>
         </tr>`).join('');
     }
 
     function renderBindings() {
       document.getElementById('bindings-tbody').innerHTML = state.bindings.map((b) => `
         <tr>
-          <th><span class="pill">${esc(b.subjectType)}</span> ${esc(b.subjectLabel)}</th>
-          <td data-label="Role"><code>${esc(b.roleName)}</code></td>
-          <td data-label="Namespace Pattern"><code>${esc(b.namespacePattern)}</code></td>
-          <td data-label="Actions"><button type="button" class="btn btn-sm btn-danger" onclick="deleteBinding(${b.id})">Revoke</button></td>
+          <th><span class="ui-badge ui-badge-secondary mr-1.5">${esc(b.subjectType)}</span>${esc(b.subjectLabel)}</th>
+          <td data-label="Role"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(b.roleName)}</code></td>
+          <td data-label="Namespace"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(b.namespacePattern)}</code></td>
+          <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteBinding(${b.id})">Revoke</button></td>
         </tr>`).join('');
     }
 
@@ -664,9 +410,9 @@
         <tr>
           <th>${esc(t.name)}</th>
           <td data-label="User">${esc(t.userEmail)}</td>
-          <td data-label="Prefix"><code>${esc(t.tokenPrefix)}...</code></td>
-          <td data-label="Last Used">${esc(t.lastUsedAt || 'Never')}</td>
-          <td data-label="Actions"><button type="button" class="btn btn-sm btn-danger" onclick="deleteToken(${t.id})">Revoke</button></td>
+          <td data-label="Prefix"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(t.tokenPrefix)}…</code></td>
+          <td data-label="Last Used" class="text-xs text-[var(--muted-foreground)]">${esc(t.lastUsedAt || 'Never')}</td>
+          <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteToken(${t.id}, '${esc(t.name)}')">Revoke</button></td>
         </tr>`).join('');
     }
 
@@ -679,12 +425,12 @@
       const data = await api('/gw-admin/api/audit-logs?' + qs.toString());
       document.getElementById('audit-tbody').innerHTML = data.results.map((r) => `
         <tr>
-          <th>${esc(r.createdAt)}</th>
-          <td data-label="User">${esc(r.userEmail || r.principalType)}</td>
-          <td data-label="Request"><code>${esc(r.method)} ${esc(r.path)}</code></td>
-          <td data-label="Resource / NS">${esc(r.resource || '')}:${esc(r.action || '')} ${r.targetNamespace ? `<code>${esc(r.targetNamespace)}</code>` : ''}</td>
-          <td data-label="Decision"><span class="pill ${r.decision === 'ALLOW' ? 'pill-allow' : 'pill-deny'}">${esc(r.decision)}</span></td>
-          <td data-label="Reason">${esc(r.reason)}</td>
+          <th class="text-xs font-mono whitespace-nowrap">${esc(r.createdAt)}</th>
+          <td data-label="User" class="text-xs">${esc(r.userEmail || r.principalType)}</td>
+          <td data-label="Request"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(r.method)} ${esc(r.path)}</code></td>
+          <td data-label="Scope" class="text-xs">${esc(r.resource || '')}:${esc(r.action || '')} ${r.targetNamespace ? `<code class="px-1 py-0.5 rounded bg-[var(--muted)]">${esc(r.targetNamespace)}</code>` : ''}</td>
+          <td data-label="Decision"><span class="ui-badge ${r.decision === 'ALLOW' ? 'ui-badge-success' : 'ui-badge-destructive'}">${esc(r.decision)}</span></td>
+          <td data-label="Reason" class="text-xs text-[var(--muted-foreground)]">${esc(r.reason)}</td>
         </tr>`).join('');
     }
 
@@ -704,9 +450,9 @@
           })
         });
         e.target.reset();
-        notify('User created');
+        UI.toast.notify('User created');
         await refreshAll();
-      } catch (err) { notify(err.message, true); }
+      } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     });
 
     document.getElementById('group-form').addEventListener('submit', async (e) => {
@@ -720,9 +466,9 @@
           })
         });
         e.target.reset();
-        notify('Group created');
+        UI.toast.notify('Group created');
         await refreshAll();
-      } catch (err) { notify(err.message, true); }
+      } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     });
 
     document.getElementById('group-member-form').addEventListener('submit', async (e) => {
@@ -731,9 +477,9 @@
         const gId = document.getElementById('gm-group').value;
         const uId = document.getElementById('gm-user').value;
         await api(`/gw-admin/api/groups/${gId}/members/${uId}`, { method: 'POST', body: '{}' });
-        notify('Member added to group');
+        UI.toast.notify('Member added to group');
         await refreshAll();
-      } catch (err) { notify(err.message, true); }
+      } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     });
 
     document.getElementById('role-form').addEventListener('submit', async (e) => {
@@ -749,9 +495,9 @@
           })
         });
         e.target.reset();
-        notify('Custom role created');
+        UI.toast.notify('Custom role created');
         await refreshAll();
-      } catch (err) { notify(err.message, true); }
+      } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     });
 
     document.getElementById('binding-form').addEventListener('submit', async (e) => {
@@ -767,9 +513,9 @@
           })
         });
         document.getElementById('b-ns').value = '';
-        notify('Role binding assigned');
+        UI.toast.notify('Role binding assigned');
         await refreshAll();
-      } catch (err) { notify(err.message, true); }
+      } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     });
 
     document.getElementById('token-form').addEventListener('submit', async (e) => {
@@ -786,39 +532,49 @@
         document.getElementById('token-reveal').value = created.rawToken;
         tokenDialog.showModal();
         await refreshAll();
-      } catch (err) { notify(err.message, true); }
+      } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     });
 
     window.toggleUser = async (id, isActive) => {
-      try { await api(`/gw-admin/api/users/${id}`, { method: 'PATCH', body: JSON.stringify({ isActive }) }); notify('User updated'); await refreshAll(); }
-      catch (err) { notify(err.message, true); }
+      try { await api(`/gw-admin/api/users/${id}`, { method: 'PATCH', body: JSON.stringify({ isActive }) }); UI.toast.notify('User updated'); await refreshAll(); }
+      catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     };
-    window.deleteUser = async (id) => {
-      try { await api(`/gw-admin/api/users/${id}`, { method: 'DELETE' }); notify('User deleted'); await refreshAll(); }
-      catch (err) { notify(err.message, true); }
+    window.deleteUser = async (id, email) => {
+      const ok = await UI.dialog.confirm({ title: 'Delete user?', description: `Remove ${email} and revoke all their tokens and bindings.`, confirmLabel: 'Delete User', destructive: true });
+      if (!ok) return;
+      try { await api(`/gw-admin/api/users/${id}`, { method: 'DELETE' }); UI.toast.notify('User deleted'); await refreshAll(); }
+      catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     };
-    window.deleteGroup = async (id) => {
-      try { await api(`/gw-admin/api/groups/${id}`, { method: 'DELETE' }); notify('Group deleted'); await refreshAll(); }
-      catch (err) { notify(err.message, true); }
+    window.deleteGroup = async (id, name) => {
+      const ok = await UI.dialog.confirm({ title: 'Delete group?', description: `Delete group "${name}" and its role bindings.`, confirmLabel: 'Delete Group', destructive: true });
+      if (!ok) return;
+      try { await api(`/gw-admin/api/groups/${id}`, { method: 'DELETE' }); UI.toast.notify('Group deleted'); await refreshAll(); }
+      catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     };
     window.removeMember = async (gId, uId) => {
-      try { await api(`/gw-admin/api/groups/${gId}/members/${uId}`, { method: 'DELETE' }); notify('Member removed'); await refreshAll(); }
-      catch (err) { notify(err.message, true); }
+      try { await api(`/gw-admin/api/groups/${gId}/members/${uId}`, { method: 'DELETE' }); UI.toast.notify('Member removed'); await refreshAll(); }
+      catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     };
-    window.deleteRole = async (id) => {
-      try { await api(`/gw-admin/api/roles/${id}`, { method: 'DELETE' }); notify('Role deleted'); await refreshAll(); }
-      catch (err) { notify(err.message, true); }
+    window.deleteRole = async (id, name) => {
+      const ok = await UI.dialog.confirm({ title: 'Delete custom role?', description: `Delete role "${name}" and remove associated bindings.`, confirmLabel: 'Delete Role', destructive: true });
+      if (!ok) return;
+      try { await api(`/gw-admin/api/roles/${id}`, { method: 'DELETE' }); UI.toast.notify('Role deleted'); await refreshAll(); }
+      catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     };
     window.deleteBinding = async (id) => {
-      try { await api(`/gw-admin/api/bindings/${id}`, { method: 'DELETE' }); notify('Binding revoked'); await refreshAll(); }
-      catch (err) { notify(err.message, true); }
+      const ok = await UI.dialog.confirm({ title: 'Revoke role binding?', description: 'The subject will immediately lose this namespace access.', confirmLabel: 'Revoke', destructive: true });
+      if (!ok) return;
+      try { await api(`/gw-admin/api/bindings/${id}`, { method: 'DELETE' }); UI.toast.notify('Binding revoked'); await refreshAll(); }
+      catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     };
-    window.deleteToken = async (id) => {
-      try { await api(`/gw-admin/api/tokens/${id}`, { method: 'DELETE' }); notify('Token revoked'); await refreshAll(); }
-      catch (err) { notify(err.message, true); }
+    window.deleteToken = async (id, name) => {
+      const ok = await UI.dialog.confirm({ title: 'Revoke API token?', description: `Clients using "${name}" will immediately receive 401 Unauthorized.`, confirmLabel: 'Revoke Token', destructive: true });
+      if (!ok) return;
+      try { await api(`/gw-admin/api/tokens/${id}`, { method: 'DELETE' }); UI.toast.notify('Token revoked'); await refreshAll(); }
+      catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     };
 
-    refreshAll().catch((err) => notify(err.message, true));
+    refreshAll().catch((err) => UI.toast.notify(err.message, { variant: 'destructive' }));
   </script>
 </body>
 </html>

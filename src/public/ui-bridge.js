@@ -8,14 +8,60 @@
     '</svg>';
 
   const SHIELD_SVG =
-    '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/>' +
     '<rect x="9" y="11" width="6" height="5" rx="1"/>' +
     '<path d="M10.5 11V9.5a1.5 1.5 0 1 1 3 0V11"/>' +
     '</svg>';
 
+  // --- Shared shadcn Neutral Zinc Theme (Light & Dark synced with Gateway + Kestra) ---
+  const mql = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function resolveBridgeTheme() {
+    try {
+      const gw = localStorage.getItem('color-scheme');
+      if (gw === 'light' || gw === 'dark') return gw;
+      const kt = localStorage.getItem('theme');
+      if (kt === 'light') return 'light';
+      if (kt === 'dark' || kt === 'dark-2') return 'dark';
+    } catch {}
+    if (document.documentElement.classList.contains('dark')) return 'dark';
+    if (document.documentElement.classList.contains('light')) return 'light';
+    return mql.matches ? 'dark' : 'light';
+  }
+
+  function syncThemeAttr() {
+    document.documentElement.dataset.krgTheme = resolveBridgeTheme();
+  }
+
   const style = document.createElement('style');
   style.textContent = `
+    :root {
+      --krg-bg: #ffffff;
+      --krg-fg: #09090b;
+      --krg-muted: #f4f4f5;
+      --krg-muted-fg: #71717a;
+      --krg-border: #e4e4e7;
+      --krg-primary: #18181b;
+      --krg-primary-fg: #fafafa;
+      --krg-backdrop: rgba(9, 9, 11, 0.45);
+      --krg-guard-bg: rgba(255, 255, 255, 0.72);
+      --krg-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+      --krg-radius: 0.5rem;
+    }
+    :root[data-krg-theme="dark"] {
+      --krg-bg: #09090b;
+      --krg-fg: #fafafa;
+      --krg-muted: #18181b;
+      --krg-muted-fg: #a1a1aa;
+      --krg-border: #27272a;
+      --krg-primary: #fafafa;
+      --krg-primary-fg: #18181b;
+      --krg-backdrop: rgba(0, 0, 0, 0.62);
+      --krg-guard-bg: rgba(9, 9, 11, 0.78);
+      --krg-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
     .krg-bar {
       position: fixed;
       inset-block-end: 12px;
@@ -26,13 +72,13 @@
       align-items: center;
       gap: 10px;
       padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.92);
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      font: 500 12px/1.3 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      backdrop-filter: blur(8px);
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--krg-bg) 92%, transparent);
+      color: var(--krg-fg);
+      border: 1px solid var(--krg-border);
+      box-shadow: var(--krg-shadow);
+      font: 500 12px/1.3 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      backdrop-filter: blur(10px);
       max-inline-size: calc(100vw - 28px);
     }
     .krg-bar__meta {
@@ -50,7 +96,7 @@
     }
     .krg-bar__roles {
       font-size: 11px;
-      color: #94a3b8;
+      color: var(--krg-muted-fg);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -58,22 +104,24 @@
     }
     .krg-bar__btn {
       appearance: none;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(30, 41, 59, 0.9);
-      color: #f8fafc;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font: 600 12px/1.2 inherit;
+      border: 1px solid var(--krg-border);
+      background: var(--krg-bg);
+      color: var(--krg-fg);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font: 500 12px/1.25 inherit;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
+      transition: background-color 140ms ease, opacity 140ms ease;
     }
-    .krg-bar__btn:hover { background: rgba(51, 65, 85, 0.95); }
+    .krg-bar__btn:hover { background: var(--krg-muted); }
     .krg-bar__btn--primary {
-      background: #4f46e5;
-      border-color: #6366f1;
+      background: var(--krg-primary);
+      color: var(--krg-primary-fg);
+      border-color: var(--krg-primary);
     }
-    .krg-bar__btn--primary:hover { background: #4338ca; }
+    .krg-bar__btn--primary:hover { opacity: 0.9; background: var(--krg-primary); }
 
     /* Proactive Soft-Lock styling */
     .krg-locked {
@@ -86,38 +134,39 @@
       display: inline-flex;
       align-items: center;
       margin-inline-start: 6px;
-      color: #fbbf24;
+      color: #f59e0b;
       vertical-align: middle;
       pointer-events: none;
     }
 
-    /* Centered native modal dialog */
+    /* Centered shadcn native <dialog> */
     dialog.krg-dialog {
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px;
-      background: #0f172a;
-      color: #f8fafc;
+      margin: auto;
       padding: 0;
-      inline-size: min(440px, calc(100vw - 32px));
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      font: 400 14px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      inline-size: min(420px, calc(100vw - 32px));
+      border-radius: calc(var(--krg-radius) + 4px);
+      border: 1px solid var(--krg-border);
+      background: var(--krg-bg);
+      color: var(--krg-fg);
+      box-shadow: var(--krg-shadow);
+      font: 400 14px/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     dialog.krg-dialog:modal {
       overscroll-behavior: contain;
     }
     dialog.krg-dialog::backdrop {
-      background: rgba(2, 6, 23, 0.62);
-      backdrop-filter: blur(5px);
+      background: var(--krg-backdrop);
+      backdrop-filter: blur(4px);
       overflow: hidden;
       overscroll-behavior: contain;
     }
     dialog.krg-dialog[open] {
       display: block;
-      animation: krg-pop 0.16s ease-out;
+      animation: krg-pop 150ms ease-out;
     }
     @keyframes krg-pop {
-      from { opacity: 0; transform: scale(0.96) translateY(4px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
     }
     .krg-dialog__body {
       padding: 24px 24px 20px;
@@ -125,66 +174,72 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 10px;
+      gap: 8px;
     }
     .krg-dialog__icon {
-      inline-size: 52px;
-      block-size: 52px;
-      border-radius: 14px;
+      inline-size: 44px;
+      block-size: 44px;
+      border-radius: 10px;
       display: grid;
       place-items: center;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fbbf24;
+      background: var(--krg-muted);
+      border: 1px solid var(--krg-border);
+      color: var(--krg-fg);
     }
     .krg-dialog__title {
       margin: 4px 0 0;
-      font-size: 18px;
-      font-weight: 700;
-      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--krg-fg);
     }
     .krg-dialog__msg {
       margin: 0;
-      color: #cbd5e1;
-      font-size: 14px;
+      color: var(--krg-muted-fg);
+      font-size: 13.5px;
     }
     .krg-dialog__pill {
       display: inline-block;
       margin-block-start: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      color: #c7d2fe;
-      font: 600 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--krg-muted);
+      border: 1px solid var(--krg-border);
+      color: var(--krg-fg);
+      font: 500 12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
       word-break: break-word;
     }
     .krg-dialog__role {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--krg-muted-fg);
     }
     .krg-dialog__footer {
       display: flex;
       justify-content: center;
-      gap: 10px;
-      padding: 14px 24px 20px;
+      gap: 8px;
+      padding: 14px 24px;
+      border-top: 1px solid var(--krg-border);
+      background: color-mix(in srgb, var(--krg-muted) 45%, transparent);
     }
     .krg-dialog__btn {
       appearance: none;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      background: #1e293b;
-      color: #f8fafc;
-      padding: 8px 20px;
-      border-radius: 9px;
-      font: 600 13px/1.2 inherit;
+      border: 1px solid var(--krg-border);
+      background: var(--krg-bg);
+      color: var(--krg-fg);
+      padding: 7px 16px;
+      border-radius: var(--krg-radius);
+      font: 500 13px/1.25 inherit;
       cursor: pointer;
+      text-decoration: none;
+      transition: background-color 140ms ease, opacity 140ms ease;
     }
-    .krg-dialog__btn:hover { background: #334155; }
+    .krg-dialog__btn:hover { background: var(--krg-muted); }
     .krg-dialog__btn--primary {
-      background: #4f46e5;
-      border-color: #6366f1;
+      background: var(--krg-primary);
+      color: var(--krg-primary-fg);
+      border-color: var(--krg-primary);
     }
-    .krg-dialog__btn--primary:hover { background: #4338ca; }
+    .krg-dialog__btn--primary:hover { opacity: 0.9; background: var(--krg-primary); }
 
     /* Centered Seamless Page-Level Route Guard Overlay */
     .krg-route-guard {
@@ -194,25 +249,20 @@
       display: grid;
       place-items: center;
       padding: 20px;
-      background: rgba(11, 16, 32, 0.78);
+      background: var(--krg-guard-bg);
       backdrop-filter: blur(8px);
-      font: 400 14px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font: 400 14px/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     .krg-route-guard__card {
-      inline-size: min(460px, 100%);
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 16px;
-      padding: 28px 24px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      inline-size: min(440px, 100%);
+      background: var(--krg-bg);
+      color: var(--krg-fg);
+      border: 1px solid var(--krg-border);
+      border-radius: calc(var(--krg-radius) + 4px);
+      overflow: hidden;
+      box-shadow: var(--krg-shadow);
     }
 
-    /* Suppress Kestra's redundant raw error alert when our RBAC modal handles a gateway 403 */
     body.krg-suppress-native-alert .el-notification--error,
     body.krg-suppress-native-alert .el-message--error {
       display: none !important;
@@ -223,6 +273,16 @@
     }
   `;
   document.head.appendChild(style);
+  syncThemeAttr();
+
+  mql.addEventListener('change', syncThemeAttr);
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'color-scheme' || e.key === 'theme') syncThemeAttr();
+  });
+  new MutationObserver(syncThemeAttr).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class']
+  });
 
   // --- Client-Side RBAC Mirror (UX only; server enforces all real checks) ---
   function matchNamespace(pattern, target) {
@@ -270,15 +330,11 @@
     if (p.startsWith('/flows/new') || p.startsWith('/flows/add')) {
       return { section: 'flows_create', namespace: null };
     }
-    if (p.startsWith('/flows')) {
-      return { section: 'flows', namespace: null };
-    }
+    if (p.startsWith('/flows')) return { section: 'flows', namespace: null };
     if ((m = p.match(/^\/executions\/([^/]+)\/([^/]+)/))) {
       return { section: 'executions', namespace: decodeURIComponent(m[1]), flowId: decodeURIComponent(m[2]) };
     }
-    if (p.startsWith('/executions')) {
-      return { section: 'executions', namespace: null };
-    }
+    if (p.startsWith('/executions')) return { section: 'executions', namespace: null };
     if ((m = p.match(/^\/namespaces\/edit\/([^/]+)\/kv/))) {
       return { section: 'kv', namespace: decodeURIComponent(m[1]) };
     }
@@ -299,7 +355,7 @@
     return { section: 'other', namespace: null };
   }
 
-  // --- Centered Native <dialog> Blocker (Deduplicated) ---
+  // --- Reusable Centered Native <dialog> Blocker (Deduplicated) ---
   let dialogEl = null;
   let suppressTimer = null;
 
@@ -352,6 +408,7 @@
 
   function showBlockedModal({ title = 'Access Restricted', message, requirement = null }) {
     if (!document.body) return;
+    syncThemeAttr();
     suppressNativeKestraErrorBrief();
     const dlg = ensureDialog();
     dlg.querySelector('#krg-denied-title').textContent = title;
@@ -417,6 +474,7 @@
       return;
     }
 
+    syncThemeAttr();
     if (!routeGuardEl) {
       routeGuardEl = document.createElement('section');
       routeGuardEl.id = 'krg-route-guard';
@@ -432,14 +490,16 @@
     const scopeSuffix = denied.ns ? ' on "' + denied.ns + '"' : '';
     routeGuardEl.innerHTML =
       '<div class="krg-route-guard__card">' +
-        '<div class="krg-dialog__icon">' + SHIELD_SVG + '</div>' +
-        '<h1 class="krg-dialog__title">' + escapeHtml(denied.label) + ' is Restricted</h1>' +
-        '<p class="krg-dialog__msg">Your role does not have permission to view this section.</p>' +
-        '<span class="krg-dialog__pill">Requires ' + escapeHtml(denied.perm + scopeSuffix) + '</span>' +
-        '<div class="krg-dialog__role">Current access: ' + escapeHtml(formatRoleSummary()) + '</div>' +
+        '<div class="krg-dialog__body">' +
+          '<div class="krg-dialog__icon">' + SHIELD_SVG + '</div>' +
+          '<h1 class="krg-dialog__title">' + escapeHtml(denied.label) + ' is Restricted</h1>' +
+          '<p class="krg-dialog__msg">Your role does not have permission to view this section.</p>' +
+          '<span class="krg-dialog__pill">Requires ' + escapeHtml(denied.perm + scopeSuffix) + '</span>' +
+          '<div class="krg-dialog__role">Current access: ' + escapeHtml(formatRoleSummary()) + '</div>' +
+        '</div>' +
         '<div class="krg-dialog__footer">' +
           '<button type="button" id="krg-rg-back" class="krg-dialog__btn">Go Back</button>' +
-          '<a href="/ui/main/flows" class="krg-dialog__btn krg-dialog__btn--primary" style="text-decoration:none;">Go to Flows</a>' +
+          '<a href="/ui/main/flows" class="krg-dialog__btn krg-dialog__btn--primary">Go to Flows</a>' +
         '</div>' +
       '</div>';
 
@@ -622,8 +682,6 @@
 
   // --- Network Fallback Interception (Server-Side 401/403) ---
   function handleServer403Payload(data) {
-    // If the centered route-guard overlay is already explaining why this page is restricted,
-    // avoid stacking a second modal on top of it.
     if (routeGuardEl && routeGuardEl.isConnected) {
       suppressNativeKestraErrorBrief();
       return;
@@ -684,6 +742,7 @@
       if (!res.ok) return;
       const user = await res.json();
       window.__krgPrincipal = user;
+      syncThemeAttr();
 
       const bar = document.createElement('aside');
       bar.className = 'krg-bar';

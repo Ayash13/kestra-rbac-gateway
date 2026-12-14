@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { isValidNamespacePattern, matchNamespace } from '../src/rbac/namespaceMatcher.js';
 import { can, canAllNamespaces } from '../src/rbac/evaluator.js';
@@ -108,9 +109,11 @@ describe('policyTable', () => {
   });
 });
 
-describe('uiBridge', () => {
+describe('uiBridge & uiKit', () => {
   it('serves syntactically valid browser JavaScript', () => {
-    const script = generateUiBridgeScript();
-    expect(() => new Function(script)).not.toThrow();
+    const bridge = generateUiBridgeScript();
+    const kit = fs.readFileSync(new URL('../src/public/assets/ui-kit.js', import.meta.url), 'utf8');
+    expect(() => new Function(bridge)).not.toThrow();
+    expect(() => new Function(kit)).not.toThrow();
   });
 });

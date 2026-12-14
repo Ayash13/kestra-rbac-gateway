@@ -152,6 +152,22 @@ export function registerAuthRoutes(fastify, { repos, config, authenticate }) {
       .header('cache-control', 'no-store')
       .send(generateUiBridgeScript());
   });
+
+  fastify.get('/auth/assets/ui.css', async (_req, reply) => {
+    const css = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/ui.css'), 'utf8');
+    return reply
+      .type('text/css; charset=utf-8')
+      .header('cache-control', 'no-cache')
+      .send(css);
+  });
+
+  fastify.get('/auth/assets/ui-kit.js', async (_req, reply) => {
+    const js = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/ui-kit.js'), 'utf8');
+    return reply
+      .type('application/javascript; charset=utf-8')
+      .header('cache-control', 'no-cache')
+      .send(js);
+  });
 }
 
 function sanitizeRedirect(next) {

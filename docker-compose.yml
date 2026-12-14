@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kestra
+      POSTGRES_USER: kestra
+      POSTGRES_PASSWORD: ${KESTRA_DB_PASS:-kestra_secret_db_pass}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kestra"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  kestra:
+    image: ${KESTRA_IMAGE:-kestra/kestra:latest-no-plugins}
+    user: "root"
+    restart: unless-stopped
+    command: server standalone
+    # SECURITY: Never publish port 8080 to the host.
+    # Kestra is reachable ONLY from kestra-rbac-gateway on the internal network.
+    environment:
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://postgres:5432/kestra
+            driverClassName: org.postgresql.Driver
+            username: kestra
+            password: ${KESTRA_DB_PASS:-kestra_secret_db_pass}
+        kestra:
+          repository:
+            type: postgres
+          queue:
+            type: postgres
+          storage:
+            type: local
+            local:
+              base-path: /app/storage
+          server:
+            basic-auth:
+              username: ${KESTRA_BASIC_USER:-admin@kestra.io}
+              password: ${KESTRA_BASIC_PASS:-Admin1234}
+    volumes:
+      - kestra_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+
+  gateway:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      NODE_ENV: production
+      KESTRA_URL: http://kestra:8080
+      KESTRA_BASIC_USER: ${KESTRA_BASIC_USER:-admin@kestra.io}
+      KESTRA_BASIC_PASS: ${KESTRA_BASIC_PASS:-Admin1234}
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-secret-at-least-32-chars}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      DB_PATH: /app/data/gateway.db
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-superadmin@company.local}
+      SEED_ADMIN_PASS: ${SEED_ADMIN_PASS:-SuperAdmin123!}
+    volumes:
+      - gateway_data:/app/data
+    depends_on:
+      - kestra
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
+  kestra_storage:
+  gateway_data:

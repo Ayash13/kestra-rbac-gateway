@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Kestra RBAC Gateway</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --surface: #131b31;
+      --border: #253052;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.5);
+      --danger-text: #fecaca;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-block-size: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      background: radial-gradient(circle at top, #1b254b 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    .card {
+      inline-size: min(420px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+      margin-block-end: 0.75rem;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.5rem;
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .password-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+    input {
+      inline-size: 100%;
+      padding: 0.68rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1426;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.95rem;
+    }
+    input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+    .toggle-btn {
+      flex-shrink: 0;
+      padding: 0 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1a2442;
+      color: var(--text);
+      font: 600 0.82rem/1 inherit;
+      cursor: pointer;
+    }
+    .toggle-btn:hover { background: #24325a; }
+    .submit-btn {
+      margin-block-start: 0.25rem;
+      padding: 0.75rem 1rem;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font: 600 0.95rem/1.2 inherit;
+      cursor: pointer;
+    }
+    .submit-btn:hover { background: var(--accent-hover); }
+    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
+    .error-box {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.88rem;
+    }
+    .error-box[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Kestra RBAC Gateway</span>
+    <h1>Sign in to Kestra</h1>
+    <p class="subtitle">Authenticate with your gateway account to access authorized namespaces.</p>
+
+    <div id="error-box" class="error-box" role="alert" hidden></div>
+
+    <form id="login-form" method="post" action="/auth/login">
+      <div class="field">
+        <label for="email">Email address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="username"
+          spellcheck="false"
+          enterkeyhint="next"
+          required
+          autofocus
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-row">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            required
+          >
+          <button
+            type="button"
+            id="toggle-password"
+            class="toggle-btn"
+            aria-pressed="false"
+            aria-label="Show password"
+          >Show</button>
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="submit-btn">Sign In</button>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('login-form');
+    const errorBox = document.getElementById('error-box');
+    const submitBtn = document.getElementById('submit-btn');
+    const passwordInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('toggle-password');
+
+    toggleBtn.addEventListener('click', () => {
+      const showing = passwordInput.type === 'text';
+      passwordInput.type = showing ? 'password' : 'text';
+      toggleBtn.textContent = showing ? 'Show' : 'Hide';
+      toggleBtn.setAttribute('aria-pressed', String(!showing));
+      toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: passwordInput.value
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errorBox.textContent = data.error || 'Sign in failed.';
+          errorBox.hidden = false;
+          return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get('next');
+        const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+        window.location.assign(target);
+      } catch {
+        errorBox.textContent = 'Network error. Please try again.';
+        errorBox.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>

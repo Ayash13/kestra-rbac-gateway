@@ -1,0 +1,29 @@
+{
+  "name": "kestra-rbac-gateway",
+  "version": "1.0.0",
+  "description": "Fail-closed RBAC, User/Group Management, Scoped API Tokens, and Audit Logging gateway for Kestra OSS",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:openapi": "node scripts/verify-openapi-coverage.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/jwt": "^9.0.4",
+    "adm-zip": "^0.5.16",
+    "bcryptjs": "^3.0.2",
+    "fastify": "^5.2.1",
+    "js-yaml": "^4.1.0",
+    "undici": "^7.5.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.8"
+  }
+}

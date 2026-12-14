@@ -13,237 +13,495 @@
   <title>RBAC Admin — Kestra Gateway</title>
   <link rel="stylesheet" href="/auth/assets/ui.css">
 </head>
-<body class="min-h-svh bg-[var(--background)] text-[var(--foreground)]">
-  <header class="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="flex items-center gap-2 font-semibold text-sm tracking-tight">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/></svg>
-          <span>Kestra RBAC</span>
-        </div>
-        <span id="whoami" class="ui-badge ui-badge-secondary hidden sm:inline-flex truncate max-w-[260px]">Loading...</span>
-      </div>
+<body class="ui-app-shell text-[var(--foreground)]">
+  <div class="mx-auto max-w-[1440px] p-3 sm:p-4 flex flex-col lg:flex-row gap-4 items-start">
 
-      <div class="flex items-center gap-2">
-        <button type="button" id="theme-toggle" class="ui-btn ui-btn-outline ui-btn-icon" aria-label="Toggle color theme" title="Toggle light/dark mode">
-          <span class="theme-icon-sun" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </span>
-          <span class="theme-icon-moon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </span>
+    <!-- Mobile Floating Top Bar -->
+    <header class="ui-floating-sidebar w-full px-3.5 py-2.5 flex items-center justify-between gap-2 lg:hidden">
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="mobile-menu-btn" class="ui-btn ui-btn-ghost ui-btn-icon" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <a href="/" class="ui-btn ui-btn-outline">Kestra UI</a>
-        <button type="button" id="logout-btn" class="ui-btn ui-btn-ghost">Sign Out</button>
+        <span class="font-semibold text-sm tracking-tight">Kestra RBAC</span>
       </div>
-    </div>
-  </header>
-
-  <main class="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
-    <div class="space-y-4">
-      <div>
-        <h1 class="text-xl font-semibold tracking-tight">Access Control</h1>
-        <p class="text-sm text-[var(--muted-foreground)]">Manage users, groups, roles, namespace bindings, API tokens, and audit logs.</p>
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="theme-toggle-btn ui-btn ui-btn-outline ui-btn-icon" aria-label="Toggle color theme" title="Toggle light/dark mode">
+          <span class="theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+          <span class="theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        </button>
+        <a href="/" class="ui-btn ui-btn-outline ui-btn-sm">Kestra UI</a>
       </div>
+    </header>
 
-      <nav class="ui-tabs" role="tablist" aria-label="RBAC management sections">
-        <button type="button" class="ui-tab" role="tab" aria-selected="true" data-tab="users">Users</button>
-        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="groups">Groups</button>
-        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="roles">Roles</button>
-        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="bindings">Bindings</button>
-        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="tokens">API Tokens</button>
-        <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="audit">Audit Logs</button>
-      </nav>
-    </div>
-
-    <!-- USERS -->
-    <section class="panel" id="tab-users" role="tabpanel">
-      <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
-        <div class="ui-card p-5 space-y-4">
-          <div>
-            <h2 class="text-sm font-semibold">Create User</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">New accounts have zero access until bound to a namespace.</p>
+    <!-- Desktop Floating Sidebar -->
+    <aside id="desktop-sidebar" class="ui-floating-sidebar hidden lg:flex flex-col justify-between w-64 shrink-0 sticky top-4 h-[calc(100svh-2rem)] p-3" aria-label="Main navigation">
+      <div class="space-y-4 overflow-y-auto">
+        <!-- Brand -->
+        <div class="flex items-center justify-between px-2 py-1.5">
+          <div class="flex items-center gap-2.5">
+            <div class="size-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] grid place-items-center shrink-0">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/></svg>
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-semibold tracking-tight">Kestra RBAC</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">Access Gateway</div>
+            </div>
           </div>
-          <form id="user-form" class="space-y-3.5">
-            <div><label for="u-email" class="ui-label">Email</label><input id="u-email" type="email" class="ui-input" placeholder="alice@company.com" spellcheck="false" required></div>
-            <div><label for="u-name" class="ui-label">Display Name</label><input id="u-name" type="text" class="ui-input" placeholder="Alice" required></div>
-            <div><label for="u-pass" class="ui-label">Password</label><input id="u-pass" type="password" class="ui-input" autocomplete="new-password" minlength="8" placeholder="Min 8 characters" required></div>
-            <label class="flex items-center gap-2 text-sm cursor-pointer">
-              <input id="u-super" type="checkbox" class="rounded border-[var(--border)]">
-              <span>Superadmin <span class="text-xs text-[var(--muted-foreground)]">(full access)</span></span>
-            </label>
-            <button type="submit" class="ui-btn ui-btn-primary w-full">Create User</button>
-          </form>
+          <button type="button" class="theme-toggle-btn ui-btn ui-btn-ghost ui-btn-icon" aria-label="Toggle color theme" title="Toggle light/dark mode">
+            <span class="theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+            <span class="theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+          </button>
         </div>
 
-        <div class="ui-card p-5">
+        <!-- Nav Groups -->
+        <nav class="space-y-4" id="sidebar-nav">
+          <div class="space-y-0.5">
+            <div class="ui-nav-group-label">Workspace</div>
+            <button type="button" class="ui-nav-item" data-view="overview" aria-current="page">
+              <span class="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                Overview
+              </span>
+            </button>
+          </div>
+
+          <div class="space-y-0.5">
+            <div class="ui-nav-group-label">Access Control</div>
+            <button type="button" class="ui-nav-item" data-view="users">
+              <span class="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Users
+              </span>
+              <span class="ui-nav-count" data-count="users">0</span>
+            </button>
+            <button type="button" class="ui-nav-item" data-view="groups">
+              <span class="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                Groups
+              </span>
+              <span class="ui-nav-count" data-count="groups">0</span>
+            </button>
+            <button type="button" class="ui-nav-item" data-view="roles">
+              <span class="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Roles
+              </span>
+              <span class="ui-nav-count" data-count="roles">0</span>
+            </button>
+            <button type="button" class="ui-nav-item" data-view="bindings">
+              <span class="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                Bindings
+              </span>
+              <span class="ui-nav-count" data-count="bindings">0</span>
+            </button>
+          </div>
+
+          <div class="space-y-0.5">
+            <div class="ui-nav-group-label">Security</div>
+            <button type="button" class="ui-nav-item" data-view="tokens">
+              <span class="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                API Tokens
+              </span>
+              <span class="ui-nav-count" data-count="tokens">0</span>
+            </button>
+            <button type="button" class="ui-nav-item" data-view="audit">
+              <span class="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Audit Logs
+              </span>
+              <span class="ui-nav-count" data-count="denies">0</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="pt-3 border-t border-[var(--border)] space-y-2">
+        <a href="/" class="ui-nav-item text-[var(--foreground)]">
+          <span class="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open Kestra UI
+          </span>
+        </a>
+        <div class="px-2.5 py-2 rounded-lg bg-[var(--muted)]/60 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="whoami-email" class="text-xs font-medium truncate">Loading...</div>
+            <div id="whoami-role" class="text-[11px] text-[var(--muted-foreground)] truncate">Gateway Admin</div>
+          </div>
+          <button type="button" class="logout-btn ui-btn ui-btn-ghost ui-btn-icon shrink-0" aria-label="Sign out" title="Sign out">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Canvas -->
+    <main class="flex-1 min-w-0 w-full space-y-5 lg:py-1">
+
+      <!-- VIEW: OVERVIEW -->
+      <section class="view-panel space-y-5" id="view-overview">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight">Overview</h1>
+            <p class="text-sm text-[var(--muted-foreground)]">Live snapshot of your Kestra RBAC gateway policies and security activity.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-user')">+ New User</button>
+            <button type="button" class="ui-btn ui-btn-outline" onclick="openModal('modal-binding')">+ Assign Binding</button>
+            <button type="button" class="ui-btn ui-btn-outline" onclick="openModal('modal-token')">+ API Token</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <button type="button" class="ui-stat-card text-start cursor-pointer" onclick="switchView('users')">
+            <div class="text-xs font-medium text-[var(--muted-foreground)]">Active Users</div>
+            <div id="stat-users" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">—</div>
+            <div id="stat-users-sub" class="mt-1 text-xs text-[var(--muted-foreground)]">Loading…</div>
+          </button>
+          <button type="button" class="ui-stat-card text-start cursor-pointer" onclick="switchView('bindings')">
+            <div class="text-xs font-medium text-[var(--muted-foreground)]">Namespace Bindings</div>
+            <div id="stat-bindings" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">—</div>
+            <div id="stat-bindings-sub" class="mt-1 text-xs text-[var(--muted-foreground)]">Across users &amp; groups</div>
+          </button>
+          <button type="button" class="ui-stat-card text-start cursor-pointer" onclick="switchView('tokens')">
+            <div class="text-xs font-medium text-[var(--muted-foreground)]">Scoped API Tokens</div>
+            <div id="stat-tokens" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">—</div>
+            <div class="mt-1 text-xs text-[var(--muted-foreground)]">CI/CD &amp; automation</div>
+          </button>
+          <button type="button" class="ui-stat-card text-start cursor-pointer" onclick="switchView('audit')">
+            <div class="text-xs font-medium text-[var(--muted-foreground)]">Blocked Requests</div>
+            <div id="stat-denies" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">—</div>
+            <div class="mt-1 text-xs text-[var(--muted-foreground)]">Enforced by RBAC</div>
+          </button>
+        </div>
+
+        <div class="ui-card p-5 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold">Recent Blocked Attempts</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Latest requests denied by namespace or role policy.</p>
+            </div>
+            <button type="button" class="ui-btn ui-btn-outline ui-btn-sm" onclick="switchView('audit')">View All Logs</button>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="ov-audit-cap" class="ui-table-wrap">
+            <table class="ui-table">
+              <caption id="ov-audit-cap" class="sr-only">Recent denied requests</caption>
+              <thead><tr><th>Time</th><th>User</th><th>Request</th><th>Target</th><th>Reason</th></tr></thead>
+              <tbody id="overview-denies-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: USERS -->
+      <section class="view-panel space-y-4" id="view-users" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight">Users</h1>
+            <p class="text-sm text-[var(--muted-foreground)]">Accounts authenticating through the gateway. New users start with zero Kestra access.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="search-users" type="search" class="ui-input w-56" placeholder="Search users…">
+            <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-user')">+ New User</button>
+          </div>
+        </div>
+        <div class="ui-card p-4">
           <div tabindex="0" role="region" aria-labelledby="users-cap" class="ui-table-wrap">
             <table class="ui-table">
-              <caption id="users-cap">Gateway Users</caption>
-              <thead><tr><th>Email</th><th>Name</th><th>Status</th><th>Superadmin</th><th>Actions</th></tr></thead>
+              <caption id="users-cap" class="sr-only">Gateway Users</caption>
+              <thead><tr><th>Email</th><th>Display Name</th><th>Status</th><th>Superadmin</th><th>Actions</th></tr></thead>
               <tbody id="users-tbody"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- GROUPS -->
-    <section class="panel" id="tab-groups" role="tabpanel" hidden>
-      <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
-        <div class="space-y-4">
-          <div class="ui-card p-5 space-y-4">
-            <h2 class="text-sm font-semibold">Create Group</h2>
-            <form id="group-form" class="space-y-3.5">
-              <div><label for="g-name" class="ui-label">Group Name</label><input id="g-name" type="text" class="ui-input" placeholder="data-engineering" required></div>
-              <div><label for="g-desc" class="ui-label">Description</label><input id="g-desc" type="text" class="ui-input" placeholder="Optional description"></div>
-              <button type="submit" class="ui-btn ui-btn-primary w-full">Create Group</button>
-            </form>
+      <!-- VIEW: GROUPS -->
+      <section class="view-panel space-y-4" id="view-groups" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight">Groups</h1>
+            <p class="text-sm text-[var(--muted-foreground)]">Organize team members and assign namespace bindings at the group level.</p>
           </div>
-          <div class="ui-card p-5 space-y-4">
-            <h2 class="text-sm font-semibold">Add Member</h2>
-            <form id="group-member-form" class="space-y-3.5">
-              <div><label for="gm-group" class="ui-label">Group</label><select id="gm-group" class="ui-select" required></select></div>
-              <div><label for="gm-user" class="ui-label">User</label><select id="gm-user" class="ui-select" required></select></div>
-              <button type="submit" class="ui-btn ui-btn-outline w-full">Add Member</button>
-            </form>
+          <div class="flex items-center gap-2">
+            <input id="search-groups" type="search" class="ui-input w-52" placeholder="Search groups…">
+            <button type="button" class="ui-btn ui-btn-outline" onclick="openModal('modal-member')">+ Add Member</button>
+            <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-group')">+ New Group</button>
           </div>
         </div>
-
-        <div class="ui-card p-5">
+        <div class="ui-card p-4">
           <div tabindex="0" role="region" aria-labelledby="groups-cap" class="ui-table-wrap">
             <table class="ui-table">
-              <caption id="groups-cap">Groups &amp; Members</caption>
+              <caption id="groups-cap" class="sr-only">Groups and members</caption>
               <thead><tr><th>Group</th><th>Description</th><th>Members</th><th>Actions</th></tr></thead>
               <tbody id="groups-tbody"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ROLES -->
-    <section class="panel" id="tab-roles" role="tabpanel" hidden>
-      <div class="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
-        <div class="ui-card p-5 space-y-4">
+      <!-- VIEW: ROLES -->
+      <section class="view-panel space-y-4" id="view-roles" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold">Create Custom Role</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Combine granular Kestra resource permissions.</p>
+            <h1 class="text-xl font-semibold tracking-tight">Roles</h1>
+            <p class="text-sm text-[var(--muted-foreground)]">Built-in presets and custom permission bundles across all 15 Kestra resources.</p>
           </div>
-          <form id="role-form" class="space-y-3.5">
-            <div><label for="r-name" class="ui-label">Role Name</label><input id="r-name" type="text" class="ui-input" placeholder="kv-auditor" required></div>
-            <div><label for="r-desc" class="ui-label">Description</label><input id="r-desc" type="text" class="ui-input" placeholder="Optional description"></div>
-            <div>
-              <span class="ui-label">Permissions</span>
-              <div id="perm-picker" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-60 overflow-auto p-3 rounded-lg border border-[var(--border)] bg-[var(--muted)]/40 text-xs"></div>
-            </div>
-            <button type="submit" class="ui-btn ui-btn-primary w-full">Create Role</button>
-          </form>
+          <div class="flex items-center gap-2">
+            <input id="search-roles" type="search" class="ui-input w-52" placeholder="Search roles…">
+            <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-role')">+ Custom Role</button>
+          </div>
         </div>
-
-        <div class="ui-card p-5">
+        <div class="ui-card p-4">
           <div tabindex="0" role="region" aria-labelledby="roles-cap" class="ui-table-wrap">
             <table class="ui-table">
-              <caption id="roles-cap">System &amp; Custom Roles</caption>
+              <caption id="roles-cap" class="sr-only">System and custom roles</caption>
               <thead><tr><th>Role</th><th>Type</th><th>Permissions</th><th>Actions</th></tr></thead>
               <tbody id="roles-tbody"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- BINDINGS -->
-    <section class="panel" id="tab-bindings" role="tabpanel" hidden>
-      <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
-        <div class="ui-card p-5 space-y-4">
+      <!-- VIEW: BINDINGS -->
+      <section class="view-panel space-y-4" id="view-bindings" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold">Assign Namespace Binding</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Use exact (`team-a`), prefix (`team-a.*`), or global (`*`).</p>
+            <h1 class="text-xl font-semibold tracking-tight">Namespace Bindings</h1>
+            <p class="text-sm text-[var(--muted-foreground)]">Connect users or groups to roles scoped by exact namespace, prefix wildcard, or global.</p>
           </div>
-          <form id="binding-form" class="space-y-3.5">
-            <div>
-              <label for="b-subject-type" class="ui-label">Subject Type</label>
-              <select id="b-subject-type" class="ui-select">
-                <option value="user">User</option>
-                <option value="group">Group</option>
-              </select>
-            </div>
-            <div><label for="b-subject-id" class="ui-label">Subject</label><select id="b-subject-id" class="ui-select" required></select></div>
-            <div><label for="b-role-id" class="ui-label">Role</label><select id="b-role-id" class="ui-select" required></select></div>
-            <div><label for="b-ns" class="ui-label">Namespace Pattern</label><input id="b-ns" type="text" class="ui-input" placeholder="team-a.* or *" required></div>
-            <button type="submit" class="ui-btn ui-btn-primary w-full">Assign Binding</button>
-          </form>
+          <div class="flex items-center gap-2">
+            <input id="search-bindings" type="search" class="ui-input w-56" placeholder="Filter subject or namespace…">
+            <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-binding')">+ Assign Binding</button>
+          </div>
         </div>
-
-        <div class="ui-card p-5">
+        <div class="ui-card p-4">
           <div tabindex="0" role="region" aria-labelledby="bindings-cap" class="ui-table-wrap">
             <table class="ui-table">
-              <caption id="bindings-cap">Active Role Bindings</caption>
-              <thead><tr><th>Subject</th><th>Role</th><th>Namespace</th><th>Actions</th></tr></thead>
+              <caption id="bindings-cap" class="sr-only">Active role bindings</caption>
+              <thead><tr><th>Subject</th><th>Role</th><th>Namespace Pattern</th><th>Actions</th></tr></thead>
               <tbody id="bindings-tbody"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TOKENS -->
-    <section class="panel" id="tab-tokens" role="tabpanel" hidden>
-      <div class="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-6 items-start">
-        <div class="ui-card p-5 space-y-4">
+      <!-- VIEW: API TOKENS -->
+      <section class="view-panel space-y-4" id="view-tokens" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold">Generate API Token</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Token inherits the selected user's RBAC bindings.</p>
+            <h1 class="text-xl font-semibold tracking-tight">API Tokens</h1>
+            <p class="text-sm text-[var(--muted-foreground)]">Revocable Bearer tokens for CI/CD pipelines, Terraform, and webhook callers.</p>
           </div>
-          <form id="token-form" class="space-y-3.5">
-            <div><label for="t-user" class="ui-label">User</label><select id="t-user" class="ui-select" required></select></div>
-            <div><label for="t-name" class="ui-label">Token Name</label><input id="t-name" type="text" class="ui-input" placeholder="github-actions-ci" required></div>
-            <button type="submit" class="ui-btn ui-btn-primary w-full">Generate Token</button>
-          </form>
+          <div class="flex items-center gap-2">
+            <input id="search-tokens" type="search" class="ui-input w-52" placeholder="Search tokens…">
+            <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-token')">+ Generate Token</button>
+          </div>
         </div>
-
-        <div class="ui-card p-5">
+        <div class="ui-card p-4">
           <div tabindex="0" role="region" aria-labelledby="tokens-cap" class="ui-table-wrap">
             <table class="ui-table">
-              <caption id="tokens-cap">Scoped API Tokens</caption>
+              <caption id="tokens-cap" class="sr-only">Scoped API tokens</caption>
               <thead><tr><th>Name</th><th>User</th><th>Prefix</th><th>Last Used</th><th>Actions</th></tr></thead>
               <tbody id="tokens-tbody"></tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- AUDIT LOGS -->
-    <section class="panel" id="tab-audit" role="tabpanel" hidden>
-      <div class="ui-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <select id="audit-decision" class="ui-select max-w-[160px]" aria-label="Filter by decision">
-            <option value="">All decisions</option>
-            <option value="DENY">DENY only</option>
-            <option value="ALLOW">ALLOW only</option>
-          </select>
-          <input id="audit-ns" type="search" class="ui-input max-w-[240px]" placeholder="Filter by namespace...">
-          <button type="button" id="audit-refresh" class="ui-btn ui-btn-outline">Refresh</button>
+      <!-- VIEW: AUDIT LOGS -->
+      <section class="view-panel space-y-4" id="view-audit" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight">Audit Logs</h1>
+            <p class="text-sm text-[var(--muted-foreground)]">Immutable gateway record of authorization decisions and mutating Kestra requests.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="audit-decision" class="ui-select w-36" aria-label="Filter by decision">
+              <option value="">All decisions</option>
+              <option value="DENY">DENY only</option>
+              <option value="ALLOW">ALLOW only</option>
+            </select>
+            <input id="audit-ns" type="search" class="ui-input w-48" placeholder="Namespace filter…">
+            <button type="button" id="audit-refresh" class="ui-btn ui-btn-outline">Refresh</button>
+          </div>
         </div>
+        <div class="ui-card p-4">
+          <div tabindex="0" role="region" aria-labelledby="audit-cap" class="ui-table-wrap">
+            <table class="ui-table">
+              <caption id="audit-cap" class="sr-only">Gateway audit logs</caption>
+              <thead><tr><th>Time</th><th>User</th><th>Request</th><th>Scope</th><th>Decision</th><th>Reason</th></tr></thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-        <div tabindex="0" role="region" aria-labelledby="audit-cap" class="ui-table-wrap">
-          <table class="ui-table">
-            <caption id="audit-cap">Recent Gateway Audit Logs</caption>
-            <thead><tr><th>Time</th><th>User</th><th>Request</th><th>Scope</th><th>Decision</th><th>Reason</th></tr></thead>
-            <tbody id="audit-tbody"></tbody>
-          </table>
+  <!-- Mobile Navigation Drawer Dialog -->
+  <dialog id="mobile-nav-dialog" class="ui-dialog" closedby="any" aria-labelledby="mobile-nav-title">
+    <div class="p-4 border-b border-[var(--border)] flex items-center justify-between">
+      <h1 id="mobile-nav-title" class="text-sm font-semibold">Navigation</h1>
+      <form method="dialog"><button value="close" class="ui-btn ui-btn-ghost ui-btn-sm">Close</button></form>
+    </div>
+    <div id="mobile-nav-body" class="p-3 space-y-1"></div>
+    <div class="p-3 border-t border-[var(--border)] flex justify-between items-center">
+      <a href="/" class="ui-btn ui-btn-outline ui-btn-sm">Open Kestra UI</a>
+      <button type="button" class="logout-btn ui-btn ui-btn-ghost ui-btn-sm">Sign Out</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL: Create User -->
+  <dialog id="modal-user" class="ui-dialog" closedby="any" aria-labelledby="m-user-title">
+    <form id="user-form">
+      <div class="p-6 space-y-4">
+        <div>
+          <h1 id="m-user-title" class="text-base font-semibold tracking-tight">Create User</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Account starts with zero namespace permissions until assigned.</p>
+        </div>
+        <div><label for="u-email" class="ui-label">Email</label><input id="u-email" type="email" class="ui-input" placeholder="alice@company.com" spellcheck="false" required autofocus></div>
+        <div><label for="u-name" class="ui-label">Display Name</label><input id="u-name" type="text" class="ui-input" placeholder="Alice" required></div>
+        <div><label for="u-pass" class="ui-label">Password</label><input id="u-pass" type="password" class="ui-input" autocomplete="new-password" minlength="8" placeholder="Min 8 characters" required></div>
+        <label class="flex items-center gap-2 text-sm cursor-pointer">
+          <input id="u-super" type="checkbox">
+          <span>Grant Superadmin <span class="text-xs text-[var(--muted-foreground)]">(full Kestra &amp; gateway access)</span></span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 px-6 py-4 border-t border-[var(--border)] bg-[var(--muted)]/40">
+        <button type="button" class="ui-btn ui-btn-outline" onclick="closeModal('modal-user')">Cancel</button>
+        <button type="submit" class="ui-btn ui-btn-primary">Create User</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: Create Group -->
+  <dialog id="modal-group" class="ui-dialog" closedby="any" aria-labelledby="m-group-title">
+    <form id="group-form">
+      <div class="p-6 space-y-4">
+        <div>
+          <h1 id="m-group-title" class="text-base font-semibold tracking-tight">Create Group</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Group members inherit all namespace bindings assigned to the group.</p>
+        </div>
+        <div><label for="g-name" class="ui-label">Group Name</label><input id="g-name" type="text" class="ui-input" placeholder="data-engineering" required autofocus></div>
+        <div><label for="g-desc" class="ui-label">Description</label><input id="g-desc" type="text" class="ui-input" placeholder="Optional team description"></div>
+      </div>
+      <div class="flex justify-end gap-2 px-6 py-4 border-t border-[var(--border)] bg-[var(--muted)]/40">
+        <button type="button" class="ui-btn ui-btn-outline" onclick="closeModal('modal-group')">Cancel</button>
+        <button type="submit" class="ui-btn ui-btn-primary">Create Group</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: Add Group Member -->
+  <dialog id="modal-member" class="ui-dialog" closedby="any" aria-labelledby="m-member-title">
+    <form id="group-member-form">
+      <div class="p-6 space-y-4">
+        <h1 id="m-member-title" class="text-base font-semibold tracking-tight">Add Member to Group</h1>
+        <div><label for="gm-group" class="ui-label">Group</label><select id="gm-group" class="ui-select" required></select></div>
+        <div><label for="gm-user" class="ui-label">User</label><select id="gm-user" class="ui-select" required></select></div>
+      </div>
+      <div class="flex justify-end gap-2 px-6 py-4 border-t border-[var(--border)] bg-[var(--muted)]/40">
+        <button type="button" class="ui-btn ui-btn-outline" onclick="closeModal('modal-member')">Cancel</button>
+        <button type="submit" class="ui-btn ui-btn-primary">Add Member</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: Create Custom Role -->
+  <dialog id="modal-role" class="ui-dialog ui-dialog-lg" closedby="any" aria-labelledby="m-role-title">
+    <form id="role-form">
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h1 id="m-role-title" class="text-base font-semibold tracking-tight">Create Custom Role</h1>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Pick exact Kestra permissions for this reusable role.</p>
+          </div>
+          <span id="perm-count" class="ui-badge ui-badge-secondary">0 selected</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label for="r-name" class="ui-label">Role Name</label><input id="r-name" type="text" class="ui-input" placeholder="kv-auditor" required autofocus></div>
+          <div><label for="r-desc" class="ui-label">Description</label><input id="r-desc" type="text" class="ui-input" placeholder="Optional description"></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="ui-label mb-0">Permissions</span>
+            <div class="flex gap-1.5">
+              <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" id="perm-select-read">All READ</button>
+              <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" id="perm-clear">Clear</button>
+            </div>
+          </div>
+          <div id="perm-picker" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-64 overflow-auto p-3 rounded-lg border border-[var(--border)] bg-[var(--muted)]/40 text-xs"></div>
         </div>
       </div>
-    </section>
-  </main>
+      <div class="flex justify-end gap-2 px-6 py-4 border-t border-[var(--border)] bg-[var(--muted)]/40">
+        <button type="button" class="ui-btn ui-btn-outline" onclick="closeModal('modal-role')">Cancel</button>
+        <button type="submit" class="ui-btn ui-btn-primary">Create Role</button>
+      </div>
+    </form>
+  </dialog>
 
-  <!-- Reusable shadcn Native Modal Dialog for API Token Reveal -->
+  <!-- MODAL: Assign Binding -->
+  <dialog id="modal-binding" class="ui-dialog" closedby="any" aria-labelledby="m-bind-title">
+    <form id="binding-form">
+      <div class="p-6 space-y-4">
+        <div>
+          <h1 id="m-bind-title" class="text-base font-semibold tracking-tight">Assign Namespace Binding</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Grant a role to a user or group on matching Kestra namespaces.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="b-subject-type" class="ui-label">Subject Type</label>
+            <select id="b-subject-type" class="ui-select">
+              <option value="user">User</option>
+              <option value="group">Group</option>
+            </select>
+          </div>
+          <div><label for="b-subject-id" class="ui-label">Subject</label><select id="b-subject-id" class="ui-select" required></select></div>
+        </div>
+        <div><label for="b-role-id" class="ui-label">Role</label><select id="b-role-id" class="ui-select" required></select></div>
+        <div>
+          <label for="b-ns" class="ui-label">Namespace Pattern</label>
+          <input id="b-ns" type="text" class="ui-input font-mono text-xs" placeholder="team-a.* or data.etl or *" required>
+          <div class="flex gap-1.5 mt-1.5">
+            <button type="button" class="ui-badge ui-badge-outline cursor-pointer hover:bg-[var(--muted)]" onclick="document.getElementById('b-ns').value='team-a.*'">team-a.*</button>
+            <button type="button" class="ui-badge ui-badge-outline cursor-pointer hover:bg-[var(--muted)]" onclick="document.getElementById('b-ns').value='team-b.*'">team-b.*</button>
+            <button type="button" class="ui-badge ui-badge-outline cursor-pointer hover:bg-[var(--muted)]" onclick="document.getElementById('b-ns').value='*'">* (global)</button>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 px-6 py-4 border-t border-[var(--border)] bg-[var(--muted)]/40">
+        <button type="button" class="ui-btn ui-btn-outline" onclick="closeModal('modal-binding')">Cancel</button>
+        <button type="submit" class="ui-btn ui-btn-primary">Assign Binding</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: Generate API Token -->
+  <dialog id="modal-token" class="ui-dialog" closedby="any" aria-labelledby="m-tok-title">
+    <form id="token-form">
+      <div class="p-6 space-y-4">
+        <div>
+          <h1 id="m-tok-title" class="text-base font-semibold tracking-tight">Generate Scoped API Token</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Inherits the selected user's exact RBAC bindings for CI/CD and scripts.</p>
+        </div>
+        <div><label for="t-user" class="ui-label">User</label><select id="t-user" class="ui-select" required></select></div>
+        <div><label for="t-name" class="ui-label">Token Name</label><input id="t-name" type="text" class="ui-input" placeholder="github-actions-ci" required autofocus></div>
+      </div>
+      <div class="flex justify-end gap-2 px-6 py-4 border-t border-[var(--border)] bg-[var(--muted)]/40">
+        <button type="button" class="ui-btn ui-btn-outline" onclick="closeModal('modal-token')">Cancel</button>
+        <button type="submit" class="ui-btn ui-btn-primary">Generate Token</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: Reveal Generated Token -->
   <dialog id="token-dialog" class="ui-dialog" closedby="any" aria-labelledby="token-dialog-title">
     <div class="p-6 space-y-3">
       <h1 id="token-dialog-title" class="text-base font-semibold tracking-tight">Copy Your New API Token</h1>
-      <p class="text-sm text-[var(--muted-foreground)]">Shown once. Pass it via <code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">Authorization: Bearer &lt;token&gt;</code>.</p>
+      <p class="text-sm text-[var(--muted-foreground)]">Shown once. Send via <code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">Authorization: Bearer &lt;token&gt;</code>.</p>
       <input id="token-reveal" type="text" class="ui-input font-mono text-xs" readonly>
     </div>
     <form method="dialog" class="flex justify-end gap-2 px-6 py-4 border-t border-[var(--border)] bg-[var(--muted)]/40">
@@ -255,13 +513,63 @@
   <script src="/auth/assets/ui-kit.js"></script>
   <script>
     const { esc } = UI;
-    const state = { users: [], groups: [], roles: [], bindings: [], tokens: [], permissions: [] };
+    const state = { users: [], groups: [], roles: [], bindings: [], tokens: [], permissions: [], denyTotal: 0, recentDenies: [] };
 
-    UI.theme.initThemeToggle(document.getElementById('theme-toggle'));
+    // Theme toggles (desktop sidebar + mobile header)
+    document.querySelectorAll('.theme-toggle-btn').forEach((btn) => UI.theme.initThemeToggle(btn));
 
+    // Wire all native dialogs for light-dismiss fallback & clean returnValue reset
+    document.querySelectorAll('dialog.ui-dialog').forEach((dlg) => {
+      UI.dialog.wireLightDismiss(dlg);
+      dlg.addEventListener('close', () => { dlg.returnValue = ''; });
+    });
+
+    window.openModal = (id) => {
+      const dlg = document.getElementById(id);
+      if (dlg && !dlg.open) dlg.showModal();
+    };
+    window.closeModal = (id) => {
+      const dlg = document.getElementById(id);
+      if (dlg && dlg.open) dlg.close();
+    };
+
+    // Mobile drawer clone of sidebar nav
+    const mobileDialog = document.getElementById('mobile-nav-dialog');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      const body = document.getElementById('mobile-nav-body');
+      body.innerHTML = document.getElementById('sidebar-nav').innerHTML;
+      body.querySelectorAll('[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchView(btn.dataset.view);
+          mobileDialog.close();
+        });
+      });
+      mobileDialog.showModal();
+    });
+
+    // View router
+    window.switchView = (viewName) => {
+      document.querySelectorAll('.view-panel').forEach((p) => { p.hidden = p.id !== 'view-' + viewName; });
+      document.querySelectorAll('[data-view]').forEach((btn) => {
+        if (btn.dataset.view === viewName) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+      if (viewName === 'audit') loadAudit();
+    };
+    document.querySelectorAll('#sidebar-nav [data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    // Sign out
+    document.querySelectorAll('.logout-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        window.location.assign('/auth/login');
+      });
+    });
+
+    // Copy token
     const tokenDialog = document.getElementById('token-dialog');
-    UI.dialog.wireLightDismiss(tokenDialog);
-    tokenDialog.addEventListener('close', () => { tokenDialog.returnValue = ''; });
     document.getElementById('copy-token-btn').addEventListener('click', async () => {
       await navigator.clipboard.writeText(document.getElementById('token-reveal').value);
       UI.toast.notify('API token copied to clipboard');
@@ -283,39 +591,33 @@
       return data;
     }
 
-    document.querySelectorAll('.ui-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.ui-tab').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
-        document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'tab-' + btn.dataset.tab; });
-        if (btn.dataset.tab === 'audit') loadAudit();
-      });
-    });
-
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-      await fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' });
-      window.location.assign('/auth/login');
-    });
-
     async function refreshAll() {
-      const [me, meta, users, groups, roles, bindings, tokens] = await Promise.all([
+      const [me, meta, users, groups, roles, bindings, tokens, denies] = await Promise.all([
         api('/auth/me'),
         api('/gw-admin/api/meta'),
         api('/gw-admin/api/users'),
         api('/gw-admin/api/groups'),
         api('/gw-admin/api/roles'),
         api('/gw-admin/api/bindings'),
-        api('/gw-admin/api/tokens')
+        api('/gw-admin/api/tokens'),
+        api('/gw-admin/api/audit-logs?decision=DENY&limit=8')
       ]);
 
-      document.getElementById('whoami').textContent = me.email + (me.isSuperadmin ? ' · superadmin' : '');
+      document.getElementById('whoami-email').textContent = me.email;
+      document.getElementById('whoami-role').textContent = me.isSuperadmin ? 'Superadmin' : 'Gateway Admin';
+
       state.permissions = meta.allPermissions;
       state.users = users.results;
       state.groups = groups.results;
       state.roles = roles.results;
       state.bindings = bindings.results;
       state.tokens = tokens.results;
+      state.denyTotal = denies.total;
+      state.recentDenies = denies.results;
 
+      updateCounters();
       renderPermissionsPicker();
+      renderOverview();
       renderUsers();
       renderGroups();
       renderRoles();
@@ -324,12 +626,66 @@
       populateSelects();
     }
 
+    function updateCounters() {
+      const setCount = (key, val) => {
+        document.querySelectorAll(`[data-count="${key}"]`).forEach((el) => { el.textContent = String(val); });
+      };
+      setCount('users', state.users.length);
+      setCount('groups', state.groups.length);
+      setCount('roles', state.roles.length);
+      setCount('bindings', state.bindings.length);
+      setCount('tokens', state.tokens.length);
+      setCount('denies', state.denyTotal);
+
+      const activeUsers = state.users.filter((u) => u.isActive).length;
+      document.getElementById('stat-users').textContent = String(activeUsers);
+      document.getElementById('stat-users-sub').textContent = `${state.users.length} total accounts`;
+      document.getElementById('stat-bindings').textContent = String(state.bindings.length);
+      document.getElementById('stat-tokens').textContent = String(state.tokens.length);
+      document.getElementById('stat-denies').textContent = String(state.denyTotal);
+    }
+
+    function shortTime(iso) {
+      if (!iso) return '—';
+      const parts = String(iso).split(' ');
+      return parts[1] || iso;
+    }
+
+    function renderOverview() {
+      const tbody = document.getElementById('overview-denies-tbody');
+      if (state.recentDenies.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-sm text-[var(--muted-foreground)]">No blocked requests recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.recentDenies.map((r) => `
+        <tr>
+          <th class="text-xs font-mono whitespace-nowrap text-[var(--muted-foreground)]" title="${esc(r.createdAt)}">${esc(shortTime(r.createdAt))}</th>
+          <td data-label="User" class="text-xs whitespace-nowrap">${esc(r.userEmail || r.principalType)}</td>
+          <td data-label="Request"><code class="inline-block max-w-[250px] truncate align-middle px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs" title="${esc(r.method + ' ' + r.path)}">${esc(r.method)} ${esc(r.path)}</code></td>
+          <td data-label="Target" class="whitespace-nowrap">${r.targetNamespace ? `<code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(r.targetNamespace)}</code>` : '<span class="text-xs text-[var(--muted-foreground)]">—</span>'}</td>
+          <td data-label="Reason"><span class="block max-w-[240px] truncate text-xs text-[var(--muted-foreground)]" title="${esc(r.reason)}">${esc(r.reason)}</span></td>
+        </tr>`).join('');
+    }
+
     function renderPermissionsPicker() {
       const el = document.getElementById('perm-picker');
       if (el.children.length > 0) return;
       el.innerHTML = state.permissions
         .map((p) => `<label class="flex items-center gap-1.5 cursor-pointer py-0.5"><input type="checkbox" name="perm" value="${esc(p)}"><span class="font-mono text-[11px]">${esc(p)}</span></label>`)
         .join('');
+      const syncPermCount = () => {
+        const n = el.querySelectorAll('input:checked').length;
+        document.getElementById('perm-count').textContent = `${n} selected`;
+      };
+      el.addEventListener('change', syncPermCount);
+      document.getElementById('perm-select-read').addEventListener('click', () => {
+        el.querySelectorAll('input').forEach((i) => { i.checked = i.value.endsWith(':READ'); });
+        syncPermCount();
+      });
+      document.getElementById('perm-clear').addEventListener('click', () => {
+        el.querySelectorAll('input').forEach((i) => { i.checked = false; });
+        syncPermCount();
+      });
     }
 
     function populateSelects() {
@@ -348,72 +704,95 @@
     document.getElementById('b-subject-type').addEventListener('change', populateSelects);
 
     function renderUsers() {
-      document.getElementById('users-tbody').innerHTML = state.users.map((u) => `
-        <tr>
-          <th>${esc(u.email)}</th>
-          <td data-label="Name">${esc(u.displayName)}</td>
-          <td data-label="Status"><span class="ui-badge ${u.isActive ? 'ui-badge-success' : 'ui-badge-destructive'}">${u.isActive ? 'Active' : 'Disabled'}</span></td>
-          <td data-label="Superadmin"><span class="ui-badge ui-badge-outline">${u.isSuperadmin ? 'Yes' : 'No'}</span></td>
-          <td data-label="Actions" class="whitespace-nowrap">
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="ui-btn ui-btn-outline ui-btn-sm" onclick="toggleUser(${u.id}, ${!u.isActive})">${u.isActive ? 'Disable' : 'Enable'}</button>
-              <button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteUser(${u.id}, '${esc(u.email)}')">Delete</button>
-            </div>
-          </td>
-        </tr>`).join('');
+      const q = (document.getElementById('search-users').value || '').toLowerCase();
+      const rows = state.users.filter((u) => !q || u.email.toLowerCase().includes(q) || u.displayName.toLowerCase().includes(q));
+      document.getElementById('users-tbody').innerHTML = rows.length === 0
+        ? '<tr><td colspan="5" class="text-center py-8 text-sm text-[var(--muted-foreground)]">No matching users.</td></tr>'
+        : rows.map((u) => `
+          <tr>
+            <th>${esc(u.email)}</th>
+            <td data-label="Display Name">${esc(u.displayName)}</td>
+            <td data-label="Status"><span class="ui-badge ${u.isActive ? 'ui-badge-success' : 'ui-badge-destructive'}">${u.isActive ? 'Active' : 'Disabled'}</span></td>
+            <td data-label="Superadmin"><span class="ui-badge ui-badge-outline">${u.isSuperadmin ? 'Yes' : 'No'}</span></td>
+            <td data-label="Actions" class="whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="ui-btn ui-btn-outline ui-btn-sm" onclick="toggleUser(${u.id}, ${!u.isActive})">${u.isActive ? 'Disable' : 'Enable'}</button>
+                <button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteUser(${u.id}, '${esc(u.email)}')">Delete</button>
+              </div>
+            </td>
+          </tr>`).join('');
     }
 
     function renderGroups() {
+      const q = (document.getElementById('search-groups').value || '').toLowerCase();
       const userMap = new Map(state.users.map((u) => [u.id, u.email]));
-      document.getElementById('groups-tbody').innerHTML = state.groups.map((g) => `
-        <tr>
-          <th>${esc(g.name)}</th>
-          <td data-label="Description" class="text-[var(--muted-foreground)]">${esc(g.description || '—')}</td>
-          <td data-label="Members">
-            <div class="flex flex-wrap gap-1">
-              ${g.memberIds.map((id) => `
-                <span class="ui-badge ui-badge-secondary">
-                  ${esc(userMap.get(id) || id)}
-                  <button type="button" class="ml-0.5 hover:opacity-70 cursor-pointer" onclick="removeMember(${g.id},${id})" aria-label="Remove member">&times;</button>
-                </span>`).join('') || '<span class="text-xs text-[var(--muted-foreground)]">None</span>'}
-            </div>
-          </td>
-          <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteGroup(${g.id}, '${esc(g.name)}')">Delete</button></td>
-        </tr>`).join('');
+      const rows = state.groups.filter((g) => !q || g.name.toLowerCase().includes(q) || (g.description || '').toLowerCase().includes(q));
+      document.getElementById('groups-tbody').innerHTML = rows.length === 0
+        ? '<tr><td colspan="4" class="text-center py-8 text-sm text-[var(--muted-foreground)]">No groups found.</td></tr>'
+        : rows.map((g) => `
+          <tr>
+            <th>${esc(g.name)}</th>
+            <td data-label="Description" class="text-[var(--muted-foreground)]">${esc(g.description || '—')}</td>
+            <td data-label="Members">
+              <div class="flex flex-wrap gap-1">
+                ${g.memberIds.map((id) => `
+                  <span class="ui-badge ui-badge-secondary">
+                    ${esc(userMap.get(id) || id)}
+                    <button type="button" class="ml-0.5 hover:opacity-70 cursor-pointer" onclick="removeMember(${g.id},${id})" aria-label="Remove member">&times;</button>
+                  </span>`).join('') || '<span class="text-xs text-[var(--muted-foreground)]">No members</span>'}
+              </div>
+            </td>
+            <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteGroup(${g.id}, '${esc(g.name)}')">Delete</button></td>
+          </tr>`).join('');
     }
 
     function renderRoles() {
-      document.getElementById('roles-tbody').innerHTML = state.roles.map((r) => `
+      const q = (document.getElementById('search-roles').value || '').toLowerCase();
+      const rows = state.roles.filter((r) => !q || r.name.toLowerCase().includes(q) || r.permissions.some((p) => p.toLowerCase().includes(q)));
+      document.getElementById('roles-tbody').innerHTML = rows.map((r) => `
         <tr>
           <th>${esc(r.name)}</th>
           <td data-label="Type"><span class="ui-badge ui-badge-secondary">${r.isSystem ? 'System' : 'Custom'}</span></td>
           <td data-label="Permissions">
             <span class="ui-badge ui-badge-outline font-mono">${r.permissions.length} perms</span>
-            <span class="ml-1.5 text-xs text-[var(--muted-foreground)]">${esc(r.permissions.slice(0, 4).join(', '))}${r.permissions.length > 4 ? '…' : ''}</span>
+            <span class="ml-1.5 text-xs text-[var(--muted-foreground)]">${esc(r.permissions.slice(0, 5).join(', '))}${r.permissions.length > 5 ? '…' : ''}</span>
           </td>
-          <td data-label="Actions">${r.isSystem ? '<span class="text-xs text-[var(--muted-foreground)]">—</span>' : `<button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteRole(${r.id}, '${esc(r.name)}')">Delete</button>`}</td>
+          <td data-label="Actions">${r.isSystem ? '<span class="text-xs text-[var(--muted-foreground)]">Built-in</span>' : `<button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteRole(${r.id}, '${esc(r.name)}')">Delete</button>`}</td>
         </tr>`).join('');
     }
 
     function renderBindings() {
-      document.getElementById('bindings-tbody').innerHTML = state.bindings.map((b) => `
-        <tr>
-          <th><span class="ui-badge ui-badge-secondary mr-1.5">${esc(b.subjectType)}</span>${esc(b.subjectLabel)}</th>
-          <td data-label="Role"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(b.roleName)}</code></td>
-          <td data-label="Namespace"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(b.namespacePattern)}</code></td>
-          <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteBinding(${b.id})">Revoke</button></td>
-        </tr>`).join('');
+      const q = (document.getElementById('search-bindings').value || '').toLowerCase();
+      const rows = state.bindings.filter((b) =>
+        !q ||
+        (b.subjectLabel || '').toLowerCase().includes(q) ||
+        b.roleName.toLowerCase().includes(q) ||
+        b.namespacePattern.toLowerCase().includes(q)
+      );
+      document.getElementById('bindings-tbody').innerHTML = rows.length === 0
+        ? '<tr><td colspan="4" class="text-center py-8 text-sm text-[var(--muted-foreground)]">No matching bindings.</td></tr>'
+        : rows.map((b) => `
+          <tr>
+            <th><span class="ui-badge ui-badge-secondary mr-1.5">${esc(b.subjectType)}</span>${esc(b.subjectLabel)}</th>
+            <td data-label="Role"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(b.roleName)}</code></td>
+            <td data-label="Namespace Pattern"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(b.namespacePattern)}</code></td>
+            <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteBinding(${b.id})">Revoke</button></td>
+          </tr>`).join('');
     }
 
     function renderTokens() {
-      document.getElementById('tokens-tbody').innerHTML = state.tokens.map((t) => `
-        <tr>
-          <th>${esc(t.name)}</th>
-          <td data-label="User">${esc(t.userEmail)}</td>
-          <td data-label="Prefix"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(t.tokenPrefix)}…</code></td>
-          <td data-label="Last Used" class="text-xs text-[var(--muted-foreground)]">${esc(t.lastUsedAt || 'Never')}</td>
-          <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteToken(${t.id}, '${esc(t.name)}')">Revoke</button></td>
-        </tr>`).join('');
+      const q = (document.getElementById('search-tokens').value || '').toLowerCase();
+      const rows = state.tokens.filter((t) => !q || t.name.toLowerCase().includes(q) || t.userEmail.toLowerCase().includes(q));
+      document.getElementById('tokens-tbody').innerHTML = rows.length === 0
+        ? '<tr><td colspan="5" class="text-center py-8 text-sm text-[var(--muted-foreground)]">No API tokens issued.</td></tr>'
+        : rows.map((t) => `
+          <tr>
+            <th>${esc(t.name)}</th>
+            <td data-label="User">${esc(t.userEmail)}</td>
+            <td data-label="Prefix"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(t.tokenPrefix)}…</code></td>
+            <td data-label="Last Used" class="text-xs text-[var(--muted-foreground)]">${esc(t.lastUsedAt || 'Never')}</td>
+            <td data-label="Actions"><button type="button" class="ui-btn ui-btn-destructive-soft ui-btn-sm" onclick="deleteToken(${t.id}, '${esc(t.name)}')">Revoke</button></td>
+          </tr>`).join('');
     }
 
     async function loadAudit() {
@@ -423,20 +802,29 @@
       if (dec) qs.set('decision', dec);
       if (ns) qs.set('namespace', ns);
       const data = await api('/gw-admin/api/audit-logs?' + qs.toString());
-      document.getElementById('audit-tbody').innerHTML = data.results.map((r) => `
-        <tr>
-          <th class="text-xs font-mono whitespace-nowrap">${esc(r.createdAt)}</th>
-          <td data-label="User" class="text-xs">${esc(r.userEmail || r.principalType)}</td>
-          <td data-label="Request"><code class="px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs">${esc(r.method)} ${esc(r.path)}</code></td>
-          <td data-label="Scope" class="text-xs">${esc(r.resource || '')}:${esc(r.action || '')} ${r.targetNamespace ? `<code class="px-1 py-0.5 rounded bg-[var(--muted)]">${esc(r.targetNamespace)}</code>` : ''}</td>
-          <td data-label="Decision"><span class="ui-badge ${r.decision === 'ALLOW' ? 'ui-badge-success' : 'ui-badge-destructive'}">${esc(r.decision)}</span></td>
-          <td data-label="Reason" class="text-xs text-[var(--muted-foreground)]">${esc(r.reason)}</td>
-        </tr>`).join('');
+      document.getElementById('audit-tbody').innerHTML = data.results.length === 0
+        ? '<tr><td colspan="6" class="text-center py-8 text-sm text-[var(--muted-foreground)]">No matching audit events.</td></tr>'
+        : data.results.map((r) => `
+          <tr>
+            <th class="text-xs font-mono whitespace-nowrap text-[var(--muted-foreground)]" title="${esc(r.createdAt)}">${esc(shortTime(r.createdAt))}</th>
+            <td data-label="User" class="text-xs whitespace-nowrap">${esc(r.userEmail || r.principalType)}</td>
+            <td data-label="Request"><code class="inline-block max-w-[230px] truncate align-middle px-1.5 py-0.5 rounded bg-[var(--muted)] text-xs" title="${esc(r.method + ' ' + r.path)}">${esc(r.method)} ${esc(r.path)}</code></td>
+            <td data-label="Scope" class="text-xs whitespace-nowrap">${esc(r.resource || '')}:${esc(r.action || '')} ${r.targetNamespace ? `<code class="px-1 py-0.5 rounded bg-[var(--muted)]">${esc(r.targetNamespace)}</code>` : ''}</td>
+            <td data-label="Decision"><span class="ui-badge ${r.decision === 'ALLOW' ? 'ui-badge-success' : 'ui-badge-destructive'}">${esc(r.decision)}</span></td>
+            <td data-label="Reason"><span class="block max-w-[220px] truncate text-xs text-[var(--muted-foreground)]" title="${esc(r.reason)}">${esc(r.reason)}</span></td>
+          </tr>`).join('');
     }
 
+    // Live search listeners
+    document.getElementById('search-users').addEventListener('input', renderUsers);
+    document.getElementById('search-groups').addEventListener('input', renderGroups);
+    document.getElementById('search-roles').addEventListener('input', renderRoles);
+    document.getElementById('search-bindings').addEventListener('input', renderBindings);
+    document.getElementById('search-tokens').addEventListener('input', renderTokens);
     document.getElementById('audit-refresh').addEventListener('click', loadAudit);
+    document.getElementById('audit-decision').addEventListener('change', loadAudit);
 
-    // Forms
+    // Forms inside modals
     document.getElementById('user-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -450,6 +838,7 @@
           })
         });
         e.target.reset();
+        closeModal('modal-user');
         UI.toast.notify('User created');
         await refreshAll();
       } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
@@ -466,6 +855,7 @@
           })
         });
         e.target.reset();
+        closeModal('modal-group');
         UI.toast.notify('Group created');
         await refreshAll();
       } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
@@ -477,6 +867,7 @@
         const gId = document.getElementById('gm-group').value;
         const uId = document.getElementById('gm-user').value;
         await api(`/gw-admin/api/groups/${gId}/members/${uId}`, { method: 'POST', body: '{}' });
+        closeModal('modal-member');
         UI.toast.notify('Member added to group');
         await refreshAll();
       } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
@@ -495,6 +886,8 @@
           })
         });
         e.target.reset();
+        document.getElementById('perm-count').textContent = '0 selected';
+        closeModal('modal-role');
         UI.toast.notify('Custom role created');
         await refreshAll();
       } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
@@ -513,6 +906,7 @@
           })
         });
         document.getElementById('b-ns').value = '';
+        closeModal('modal-binding');
         UI.toast.notify('Role binding assigned');
         await refreshAll();
       } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
@@ -529,12 +923,14 @@
           })
         });
         e.target.reset();
+        closeModal('modal-token');
         document.getElementById('token-reveal').value = created.rawToken;
         tokenDialog.showModal();
         await refreshAll();
       } catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }
     });
 
+    // Actions with confirmation dialogs
     window.toggleUser = async (id, isActive) => {
       try { await api(`/gw-admin/api/users/${id}`, { method: 'PATCH', body: JSON.stringify({ isActive }) }); UI.toast.notify('User updated'); await refreshAll(); }
       catch (err) { UI.toast.notify(err.message, { variant: 'destructive' }); }

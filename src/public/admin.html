@@ -13,11 +13,11 @@
   <title>RBAC Admin — Kestra Gateway</title>
   <link rel="stylesheet" href="/auth/assets/ui.css">
 </head>
-<body class="ui-app-shell text-[var(--foreground)]">
-  <div class="mx-auto max-w-[1440px] p-3 sm:p-4 flex flex-col lg:flex-row gap-4 items-start">
+<body class="ui-app-shell text-[var(--foreground)] lg:h-svh lg:overflow-hidden">
+  <div class="mx-auto max-w-[1440px] p-3 sm:p-4 flex flex-col lg:flex-row gap-4 items-stretch lg:h-full">
 
     <!-- Mobile Floating Top Bar -->
-    <header class="ui-floating-sidebar w-full px-3.5 py-2.5 flex items-center justify-between gap-2 lg:hidden">
+    <header class="ui-floating-sidebar w-full px-3.5 py-2.5 flex items-center justify-between gap-2 lg:hidden shrink-0">
       <div class="flex items-center gap-2.5">
         <button type="button" id="mobile-menu-btn" class="ui-btn ui-btn-ghost ui-btn-icon" aria-label="Open menu">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -33,65 +33,70 @@
       </div>
     </header>
 
-    <!-- Desktop Floating Sidebar -->
-    <aside id="desktop-sidebar" class="ui-floating-sidebar hidden lg:flex flex-col justify-between w-64 shrink-0 sticky top-4 h-[calc(100svh-2rem)] p-3" aria-label="Main navigation">
-      <div class="space-y-4 overflow-y-auto">
-        <!-- Brand -->
-        <div class="flex items-center justify-between px-2 py-1.5">
-          <div class="flex items-center gap-2.5">
+    <!-- Desktop Floating Collapsible Sidebar -->
+    <aside id="desktop-sidebar" class="ui-floating-sidebar ui-sidebar-desktop hidden lg:flex flex-col justify-between shrink-0 h-full" data-collapsed="false" aria-label="Main navigation">
+      <div class="space-y-4 overflow-y-auto overflow-x-hidden">
+        <!-- Brand & Collapse Controls -->
+        <div class="ui-sb-header flex items-center justify-between px-1.5 py-1">
+          <div class="flex items-center gap-2.5 min-w-0">
             <div class="size-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] grid place-items-center shrink-0">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3z"/></svg>
             </div>
-            <div class="leading-tight">
-              <div class="text-sm font-semibold tracking-tight">Kestra RBAC</div>
-              <div class="text-[11px] text-[var(--muted-foreground)]">Access Gateway</div>
+            <div class="ui-sb-hide leading-tight min-w-0">
+              <div class="text-sm font-semibold tracking-tight truncate">Kestra RBAC</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate">Access Gateway</div>
             </div>
           </div>
-          <button type="button" class="theme-toggle-btn ui-btn ui-btn-ghost ui-btn-icon" aria-label="Toggle color theme" title="Toggle light/dark mode">
-            <span class="theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
-            <span class="theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
-          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="theme-toggle-btn ui-btn ui-btn-ghost ui-btn-icon" aria-label="Toggle color theme" title="Toggle light/dark mode">
+              <span class="theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+              <span class="theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+            </button>
+            <button type="button" id="sidebar-toggle-btn" class="ui-btn ui-btn-ghost ui-btn-icon" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+            </button>
+          </div>
         </div>
 
         <!-- Nav Groups -->
         <nav class="space-y-4" id="sidebar-nav">
           <div class="space-y-0.5">
             <div class="ui-nav-group-label">Workspace</div>
-            <button type="button" class="ui-nav-item" data-view="overview" aria-current="page">
+            <button type="button" class="ui-nav-item" data-view="overview" aria-current="page" title="Overview">
               <span class="flex items-center gap-2.5">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-                Overview
+                <span class="ui-sb-hide">Overview</span>
               </span>
             </button>
           </div>
 
           <div class="space-y-0.5">
             <div class="ui-nav-group-label">Access Control</div>
-            <button type="button" class="ui-nav-item" data-view="users">
+            <button type="button" class="ui-nav-item" data-view="users" title="Users">
               <span class="flex items-center gap-2.5">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                Users
+                <span class="ui-sb-hide">Users</span>
               </span>
               <span class="ui-nav-count" data-count="users">0</span>
             </button>
-            <button type="button" class="ui-nav-item" data-view="groups">
+            <button type="button" class="ui-nav-item" data-view="groups" title="Groups">
               <span class="flex items-center gap-2.5">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-                Groups
+                <span class="ui-sb-hide">Groups</span>
               </span>
               <span class="ui-nav-count" data-count="groups">0</span>
             </button>
-            <button type="button" class="ui-nav-item" data-view="roles">
+            <button type="button" class="ui-nav-item" data-view="roles" title="Roles">
               <span class="flex items-center gap-2.5">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                Roles
+                <span class="ui-sb-hide">Roles</span>
               </span>
               <span class="ui-nav-count" data-count="roles">0</span>
             </button>
-            <button type="button" class="ui-nav-item" data-view="bindings">
+            <button type="button" class="ui-nav-item" data-view="bindings" title="Bindings">
               <span class="flex items-center gap-2.5">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                Bindings
+                <span class="ui-sb-hide">Bindings</span>
               </span>
               <span class="ui-nav-count" data-count="bindings">0</span>
             </button>
@@ -99,17 +104,17 @@
 
           <div class="space-y-0.5">
             <div class="ui-nav-group-label">Security</div>
-            <button type="button" class="ui-nav-item" data-view="tokens">
+            <button type="button" class="ui-nav-item" data-view="tokens" title="API Tokens">
               <span class="flex items-center gap-2.5">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-                API Tokens
+                <span class="ui-sb-hide">API Tokens</span>
               </span>
               <span class="ui-nav-count" data-count="tokens">0</span>
             </button>
-            <button type="button" class="ui-nav-item" data-view="audit">
+            <button type="button" class="ui-nav-item" data-view="audit" title="Audit Logs">
               <span class="flex items-center gap-2.5">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                Audit Logs
+                <span class="ui-sb-hide">Audit Logs</span>
               </span>
               <span class="ui-nav-count" data-count="denies">0</span>
             </button>
@@ -119,14 +124,14 @@
 
       <!-- Sidebar Footer -->
       <div class="pt-3 border-t border-[var(--border)] space-y-2">
-        <a href="/" class="ui-nav-item text-[var(--foreground)]">
+        <a href="/" class="ui-nav-item text-[var(--foreground)]" title="Open Kestra UI">
           <span class="flex items-center gap-2">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            Open Kestra UI
+            <span class="ui-sb-hide">Open Kestra UI</span>
           </span>
         </a>
-        <div class="px-2.5 py-2 rounded-lg bg-[var(--muted)]/60 flex items-center justify-between gap-2">
-          <div class="min-w-0">
+        <div class="ui-sb-footer-user rounded-lg bg-[var(--muted)]/60 flex items-center gap-2">
+          <div class="ui-sb-hide min-w-0">
             <div id="whoami-email" class="text-xs font-medium truncate">Loading...</div>
             <div id="whoami-role" class="text-[11px] text-[var(--muted-foreground)] truncate">Gateway Admin</div>
           </div>
@@ -138,11 +143,11 @@
     </aside>
 
     <!-- Main Workspace Canvas -->
-    <main class="flex-1 min-w-0 w-full space-y-5 lg:py-1">
+    <main class="flex-1 min-w-0 w-full flex flex-col lg:h-full lg:overflow-hidden">
 
       <!-- VIEW: OVERVIEW -->
-      <section class="view-panel space-y-5" id="view-overview">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section class="view-panel flex flex-col gap-5 flex-1 min-h-0" id="view-overview">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
           <div>
             <h1 class="text-xl font-semibold tracking-tight">Overview</h1>
             <p class="text-sm text-[var(--muted-foreground)]">Live snapshot of your Kestra RBAC gateway policies and security activity.</p>
@@ -154,7 +159,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5 shrink-0">
           <button type="button" class="ui-stat-card text-start cursor-pointer" onclick="switchView('users')">
             <div class="text-xs font-medium text-[var(--muted-foreground)]">Active Users</div>
             <div id="stat-users" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">—</div>
@@ -177,15 +182,15 @@
           </button>
         </div>
 
-        <div class="ui-card p-5 space-y-4">
-          <div class="flex items-center justify-between gap-3">
+        <div class="ui-card p-5 flex flex-col gap-4 flex-1 min-h-0">
+          <div class="flex items-center justify-between gap-3 shrink-0">
             <div>
               <h2 class="text-sm font-semibold">Recent Blocked Attempts</h2>
               <p class="text-xs text-[var(--muted-foreground)]">Latest requests denied by namespace or role policy.</p>
             </div>
             <button type="button" class="ui-btn ui-btn-outline ui-btn-sm" onclick="switchView('audit')">View All Logs</button>
           </div>
-          <div tabindex="0" role="region" aria-labelledby="ov-audit-cap" class="ui-table-wrap">
+          <div tabindex="0" role="region" aria-labelledby="ov-audit-cap" class="ui-table-wrap ui-table-wrap-fill">
             <table class="ui-table">
               <caption id="ov-audit-cap" class="sr-only">Recent denied requests</caption>
               <thead><tr><th>Time</th><th>User</th><th>Request</th><th>Target</th><th>Reason</th></tr></thead>
@@ -196,8 +201,8 @@
       </section>
 
       <!-- VIEW: USERS -->
-      <section class="view-panel space-y-4" id="view-users" hidden>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section class="view-panel flex flex-col gap-4 flex-1 min-h-0" id="view-users" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
           <div>
             <h1 class="text-xl font-semibold tracking-tight">Users</h1>
             <p class="text-sm text-[var(--muted-foreground)]">Accounts authenticating through the gateway. New users start with zero Kestra access.</p>
@@ -207,8 +212,8 @@
             <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-user')">+ New User</button>
           </div>
         </div>
-        <div class="ui-card p-4">
-          <div tabindex="0" role="region" aria-labelledby="users-cap" class="ui-table-wrap">
+        <div class="ui-card p-4 flex flex-col flex-1 min-h-0">
+          <div tabindex="0" role="region" aria-labelledby="users-cap" class="ui-table-wrap ui-table-wrap-fill">
             <table class="ui-table">
               <caption id="users-cap" class="sr-only">Gateway Users</caption>
               <thead><tr><th>Email</th><th>Display Name</th><th>Status</th><th>Superadmin</th><th>Actions</th></tr></thead>
@@ -219,8 +224,8 @@
       </section>
 
       <!-- VIEW: GROUPS -->
-      <section class="view-panel space-y-4" id="view-groups" hidden>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section class="view-panel flex flex-col gap-4 flex-1 min-h-0" id="view-groups" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
           <div>
             <h1 class="text-xl font-semibold tracking-tight">Groups</h1>
             <p class="text-sm text-[var(--muted-foreground)]">Organize team members and assign namespace bindings at the group level.</p>
@@ -231,8 +236,8 @@
             <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-group')">+ New Group</button>
           </div>
         </div>
-        <div class="ui-card p-4">
-          <div tabindex="0" role="region" aria-labelledby="groups-cap" class="ui-table-wrap">
+        <div class="ui-card p-4 flex flex-col flex-1 min-h-0">
+          <div tabindex="0" role="region" aria-labelledby="groups-cap" class="ui-table-wrap ui-table-wrap-fill">
             <table class="ui-table">
               <caption id="groups-cap" class="sr-only">Groups and members</caption>
               <thead><tr><th>Group</th><th>Description</th><th>Members</th><th>Actions</th></tr></thead>
@@ -243,8 +248,8 @@
       </section>
 
       <!-- VIEW: ROLES -->
-      <section class="view-panel space-y-4" id="view-roles" hidden>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section class="view-panel flex flex-col gap-4 flex-1 min-h-0" id="view-roles" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
           <div>
             <h1 class="text-xl font-semibold tracking-tight">Roles</h1>
             <p class="text-sm text-[var(--muted-foreground)]">Built-in presets and custom permission bundles across all 15 Kestra resources.</p>
@@ -254,8 +259,8 @@
             <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-role')">+ Custom Role</button>
           </div>
         </div>
-        <div class="ui-card p-4">
-          <div tabindex="0" role="region" aria-labelledby="roles-cap" class="ui-table-wrap">
+        <div class="ui-card p-4 flex flex-col flex-1 min-h-0">
+          <div tabindex="0" role="region" aria-labelledby="roles-cap" class="ui-table-wrap ui-table-wrap-fill">
             <table class="ui-table">
               <caption id="roles-cap" class="sr-only">System and custom roles</caption>
               <thead><tr><th>Role</th><th>Type</th><th>Permissions</th><th>Actions</th></tr></thead>
@@ -266,8 +271,8 @@
       </section>
 
       <!-- VIEW: BINDINGS -->
-      <section class="view-panel space-y-4" id="view-bindings" hidden>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section class="view-panel flex flex-col gap-4 flex-1 min-h-0" id="view-bindings" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
           <div>
             <h1 class="text-xl font-semibold tracking-tight">Namespace Bindings</h1>
             <p class="text-sm text-[var(--muted-foreground)]">Connect users or groups to roles scoped by exact namespace, prefix wildcard, or global.</p>
@@ -277,8 +282,8 @@
             <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-binding')">+ Assign Binding</button>
           </div>
         </div>
-        <div class="ui-card p-4">
-          <div tabindex="0" role="region" aria-labelledby="bindings-cap" class="ui-table-wrap">
+        <div class="ui-card p-4 flex flex-col flex-1 min-h-0">
+          <div tabindex="0" role="region" aria-labelledby="bindings-cap" class="ui-table-wrap ui-table-wrap-fill">
             <table class="ui-table">
               <caption id="bindings-cap" class="sr-only">Active role bindings</caption>
               <thead><tr><th>Subject</th><th>Role</th><th>Namespace Pattern</th><th>Actions</th></tr></thead>
@@ -289,8 +294,8 @@
       </section>
 
       <!-- VIEW: API TOKENS -->
-      <section class="view-panel space-y-4" id="view-tokens" hidden>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section class="view-panel flex flex-col gap-4 flex-1 min-h-0" id="view-tokens" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
           <div>
             <h1 class="text-xl font-semibold tracking-tight">API Tokens</h1>
             <p class="text-sm text-[var(--muted-foreground)]">Revocable Bearer tokens for CI/CD pipelines, Terraform, and webhook callers.</p>
@@ -300,8 +305,8 @@
             <button type="button" class="ui-btn ui-btn-primary" onclick="openModal('modal-token')">+ Generate Token</button>
           </div>
         </div>
-        <div class="ui-card p-4">
-          <div tabindex="0" role="region" aria-labelledby="tokens-cap" class="ui-table-wrap">
+        <div class="ui-card p-4 flex flex-col flex-1 min-h-0">
+          <div tabindex="0" role="region" aria-labelledby="tokens-cap" class="ui-table-wrap ui-table-wrap-fill">
             <table class="ui-table">
               <caption id="tokens-cap" class="sr-only">Scoped API tokens</caption>
               <thead><tr><th>Name</th><th>User</th><th>Prefix</th><th>Last Used</th><th>Actions</th></tr></thead>
@@ -312,24 +317,24 @@
       </section>
 
       <!-- VIEW: AUDIT LOGS -->
-      <section class="view-panel space-y-4" id="view-audit" hidden>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
+      <section class="view-panel flex flex-col gap-4 flex-1 min-h-0" id="view-audit" hidden>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
+          <div class="min-w-0">
             <h1 class="text-xl font-semibold tracking-tight">Audit Logs</h1>
-            <p class="text-sm text-[var(--muted-foreground)]">Immutable gateway record of authorization decisions and mutating Kestra requests.</p>
+            <p class="text-sm text-[var(--muted-foreground)]">Gateway authorization decisions and mutating requests.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="audit-decision" class="ui-select w-36" aria-label="Filter by decision">
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="audit-decision" class="ui-select w-32" aria-label="Filter by decision">
               <option value="">All decisions</option>
               <option value="DENY">DENY only</option>
               <option value="ALLOW">ALLOW only</option>
             </select>
-            <input id="audit-ns" type="search" class="ui-input w-48" placeholder="Namespace filter…">
+            <input id="audit-ns" type="search" class="ui-input w-44" placeholder="Namespace filter…">
             <button type="button" id="audit-refresh" class="ui-btn ui-btn-outline">Refresh</button>
           </div>
         </div>
-        <div class="ui-card p-4">
-          <div tabindex="0" role="region" aria-labelledby="audit-cap" class="ui-table-wrap">
+        <div class="ui-card p-4 flex flex-col flex-1 min-h-0">
+          <div tabindex="0" role="region" aria-labelledby="audit-cap" class="ui-table-wrap ui-table-wrap-fill">
             <table class="ui-table">
               <caption id="audit-cap" class="sr-only">Gateway audit logs</caption>
               <thead><tr><th>Time</th><th>User</th><th>Request</th><th>Scope</th><th>Decision</th><th>Reason</th></tr></thead>
@@ -517,6 +522,23 @@
 
     // Theme toggles (desktop sidebar + mobile header)
     document.querySelectorAll('.theme-toggle-btn').forEach((btn) => UI.theme.initThemeToggle(btn));
+
+    // Collapsible floating sidebar (persisted)
+    const desktopSidebar = document.getElementById('desktop-sidebar');
+    const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
+    function applySidebarCollapsed(collapsed) {
+      desktopSidebar.dataset.collapsed = collapsed ? 'true' : 'false';
+      sidebarToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+      sidebarToggleBtn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      sidebarToggleBtn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      try { localStorage.setItem('krg-sidebar-collapsed', collapsed ? 'true' : 'false'); } catch {}
+    }
+    try {
+      if (localStorage.getItem('krg-sidebar-collapsed') === 'true') applySidebarCollapsed(true);
+    } catch {}
+    sidebarToggleBtn.addEventListener('click', () => {
+      applySidebarCollapsed(desktopSidebar.dataset.collapsed !== 'true');
+    });
 
     // Wire all native dialogs for light-dismiss fallback & clean returnValue reset
     document.querySelectorAll('dialog.ui-dialog').forEach((dlg) => {

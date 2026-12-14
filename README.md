@@ -23,7 +23,7 @@ Direct navigation to a restricted section (such as `/ui/main/kv` or another team
 ![Centered Frosted-Glass Route Guard on KV Store](docs/screenshots/route-guard.png)
 
 ### 3. Built-In RBAC Admin Console (`/gw-admin`)
-Manage **Users**, **Groups**, **Custom Roles**, **Namespace Bindings** (`team.*`, `data.etl`, `*`), **Scoped CI/CD API Tokens** (`krg_...`), and **Immutable Audit Logs** from a dedicated console.
+Floating-sidebar **shadcn / Tailwind CSS v4** console with **Light & Dark mode**, Overview KPIs, live table search, modal creation dialogs, and management for **Users**, **Groups**, **Custom Roles**, **Namespace Bindings** (`team.*`, `data.etl`, `*`), **Scoped CI/CD API Tokens** (`krg_...`), and **Immutable Audit Logs**.
 
 ![Kestra RBAC Gateway Admin Console](docs/screenshots/admin-console.png)
 
